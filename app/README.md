@@ -97,7 +97,7 @@ On Linux, HID access to the strip needs a udev rule — see
 npm run dist           # current platform: builds + electron-builder → release/
 npm run dist:mac       # dmg + zip
 npm run dist:win       # nsis installer + portable exe
-npm run dist:linux     # AppImage + deb
+npm run dist:linux     # AppImage (x64/arm64). .deb needs a real Linux host — see docs/installation-linux.md
 ```
 
 Signing/notarization use your default identity on macOS. Windows and Linux

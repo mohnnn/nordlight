@@ -67,8 +67,11 @@ linux:
   icon: build/icon.png
   category: Utility
   target:
+    # deb via fpm is unreliable when cross-built from macOS (fpm's bundled ar
+    # tool conflicts with macOS's) — build it on an actual Linux host/CI
+    # runner instead: `electron-builder --linux deb`. AppImage cross-builds
+    # cleanly from macOS and needs no installation on the target machine.
     - AppImage
-    - deb
   desktop:
     entry:
       Name: Nor Light

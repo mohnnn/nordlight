@@ -49,7 +49,7 @@ frames more latency than the mac path, same calibration format. Details in
 ## Install
 
 Prebuilt releases: see [Releases](../../releases) — `.dmg`/`.zip` (macOS),
-`.exe` installer + portable (Windows), `.AppImage`/`.deb` (Linux). Per-OS
+`.exe` installer + portable (Windows), `.AppImage` (Linux, x64 + arm64). Per-OS
 setup notes (permissions, first-run, HID access) are in:
 
 - [docs/installation-macos.md](docs/installation-macos.md)

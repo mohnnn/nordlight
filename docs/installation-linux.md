@@ -2,17 +2,22 @@
 
 ## Prebuilt
 
-Download from [Releases](../../../releases):
+Download the **AppImage** (x64 or arm64) from [Releases](../../../releases):
 
-- **AppImage** — `chmod +x Nor-Light-*.AppImage && ./Nor-Light-*.AppImage`, no
-  installation needed. If it needs FUSE and your distro doesn't have it,
-  extract and run instead: `./Nor-Light-*.AppImage --appimage-extract` then
-  run `squashfs-root/nor-light`.
-- **.deb** — `sudo apt install ./nor-light_*.deb` (Debian/Ubuntu and
-  derivatives).
+```bash
+chmod +x "Nor Light-"*.AppImage
+./"Nor Light-"*.AppImage
+```
 
-Both are currently unsigned (no code-signing/repo-signing key yet), same as
-the Windows builds.
+No installation needed. If it needs FUSE and your distro doesn't have it,
+extract and run instead: `./"Nor Light-"*.AppImage --appimage-extract` then
+run `squashfs-root/nor-light`.
+
+It's currently unsigned (no repo-signing key yet), same as the Windows
+builds. A `.deb` isn't published yet — building Debian packages reliably
+needs a real Linux host (electron-builder's `.deb` step is unreliable when
+cross-built from macOS); run `electron-builder --linux deb` on Linux/CI if
+you need one. See [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## USB HID access (udev rule)
 

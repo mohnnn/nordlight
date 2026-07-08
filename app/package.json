@@ -2,8 +2,14 @@
   "name": "nor-light",
   "version": "1.0.0",
   "private": true,
-  "description": "Nor Light — native macOS menu-bar + window app for Robobloq SyncLight RGB strips. Electron, ScreenCaptureKit ambient sync, scenes, audio reactivity, schedules, HomeKit.",
+  "description": "Nor Light — native menu-bar + window app for Robobloq SyncLight RGB strips. Electron, real-time screen sync, scenes, audio reactivity, schedules, HomeKit.",
   "main": "src/main/index.js",
+  "homepage": "https://github.com/mohnnn/nor-light",
+  "author": {
+    "name": "Nor Light contributors",
+    "email": "m.asgari@me.com"
+  },
+  "license": "MIT",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "start": "npm run build:renderer && electron .",
