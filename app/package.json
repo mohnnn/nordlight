@@ -1,6 +1,6 @@
 {
   "name": "nor-light",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Nor Light — native menu-bar + window app for Robobloq SyncLight RGB strips. Electron, real-time screen sync, scenes, audio reactivity, schedules, HomeKit.",
   "main": "src/main/index.js",

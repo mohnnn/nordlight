@@ -55,6 +55,27 @@ const state = {
 };
 effects.setFps(state.fps);
 
+/**
+ * Reassert hardware brightness before turning on an effect/screen sync, floored so a
+ * near-zero relic never hides what's supposed to be visibly on. state.brightness can end
+ * up pinned there because the Home app's brightness slider sends a stream of intermediate
+ * values while being dragged down to off (e.g. 200 -> ... -> 2), and each one gets
+ * persisted as the "current" brightness before the final on:false write lands. Also pushes
+ * the corrected value back into HomeKit — otherwise the Home app's own cached Brightness
+ * characteristic stays pinned near zero, which it renders as the tile looking "off" even
+ * after the On characteristic goes true.
+ */
+function reassertBrightness() {
+  const floor = 26; // ~10% of 255 — dim but clearly visible, not a full reset of the user's chosen level
+  if (state.brightness < floor) {
+    state.brightness = floor;
+    cfg.brightness = floor;
+    config.save(cfg);
+  }
+  device.setBrightness(state.brightness).catch(() => {});
+  homekit.update({ brightness255: state.brightness });
+}
+
 const homekit = new HomeKitBridge({
   cfg: cfg.homekit,
   initialColor: state.color,
@@ -85,7 +106,7 @@ const homekit = new HomeKitBridge({
       // Effects stream per-LED color (a separate command from the strip's hardware
       // brightness register) and never touch brightness themselves — reassert it so
       // a stale/near-zero register from an earlier off doesn't make this invisible.
-      device.setBrightness(state.brightness).catch(() => {});
+      reassertBrightness();
       effects.start(id, { ...(cfg.effectParams[id] || {}), speed: state.speed });
       state.mode = 'effect';
       state.effect = id;
@@ -210,7 +231,7 @@ const routes = {
     const { id, params = {}, speed } = body;
     if (speed !== undefined) state.speed = speed;
     screenSync.stop();
-    device.setBrightness(state.brightness).catch(() => {});
+    reassertBrightness();
     const ok = effects.start(id, { ...params, speed: state.speed });
     if (!ok) return sendJSON(res, 400, { error: 'unknown effect: ' + id });
     state.mode = 'effect';
@@ -281,7 +302,7 @@ const routes = {
   'POST /api/screen-sync/start': async (req, res, body) => {
     if (!screenSync.enabled) return sendJSON(res, 400, { error: 'Screen Sync is disabled — enable it first' });
     effects.stop();
-    device.setBrightness(state.brightness).catch(() => {});
+    reassertBrightness();
     const ok = screenSync.start(body);
     state.mode = 'screen-sync';
     state.effect = null;

@@ -95,7 +95,7 @@ class Controller extends EventEmitter {
           // Effects stream per-LED color (separate from the hardware brightness
           // register) and never touch brightness — reassert it so a stale/near-
           // zero register from an earlier off doesn't make this invisible.
-          this.device.setBrightness(this.state.brightness).catch(() => {});
+          this._reassertBrightness();
           this.effects.start(id, { ...(this.cfg.effectParams[id] || {}), speed: this.state.speed });
           this.state.mode = 'effect';
           this.state.effect = id;
@@ -122,6 +122,27 @@ class Controller extends EventEmitter {
 
   save() { config.save(this.cfg); }
   _emit() { this.emit('state', this.getState()); }
+
+  /**
+   * Reassert hardware brightness before turning on an effect/audio/sync, floored so a
+   * near-zero relic never hides what's supposed to be visibly on. this.state.brightness
+   * can end up pinned there because the Home app's brightness slider sends a stream of
+   * intermediate values while being dragged down to off (e.g. 200 -> ... -> 2), and each
+   * one gets persisted as the "current" brightness before the final on:false write lands.
+   * Also pushes the corrected value back into HomeKit — otherwise the Home app's own
+   * cached Brightness characteristic stays pinned near zero, which it renders as the
+   * tile looking "off" even after the On characteristic goes true.
+   */
+  _reassertBrightness() {
+    const floor = 26; // ~10% of 255 — dim but clearly visible, not a full reset of the user's chosen level
+    if (this.state.brightness < floor) {
+      this.state.brightness = floor;
+      this.cfg.brightness = floor;
+      this.save();
+    }
+    this.device.setBrightness(this.state.brightness).catch(() => {});
+    this.homekit.update({ brightness255: this.state.brightness });
+  }
 
   getState() {
     return {
@@ -208,7 +229,7 @@ class Controller extends EventEmitter {
   startEffect(id, params = {}, speed) {
     if (speed !== undefined) this.state.speed = speed;
     this.screenSync.stop();
-    this.device.setBrightness(this.state.brightness).catch(() => {});
+    this._reassertBrightness();
     const ok = this.effects.start(id, { ...params, speed: this.state.speed });
     if (!ok) return { error: 'unknown effect: ' + id };
     this.state.mode = 'effect';
@@ -261,7 +282,7 @@ class Controller extends EventEmitter {
   startAudio() {
     this.effects.stop();
     this.screenSync.stop();
-    this.device.setBrightness(this.state.brightness).catch(() => {});
+    this._reassertBrightness();
     this.state.mode = 'audio';
     this.state.effect = null;
     this.homekit.update({ on: true, effect: null });
@@ -300,7 +321,7 @@ class Controller extends EventEmitter {
   startScreenSync(opts = {}) {
     if (!this.screenSync.enabled) return { error: 'Screen Sync is disabled — enable it first' };
     this.effects.stop();
-    this.device.setBrightness(this.state.brightness).catch(() => {});
+    this._reassertBrightness();
     const ok = this.screenSync.start(opts);
     this.state.mode = 'screen-sync';
     this.state.effect = null;
