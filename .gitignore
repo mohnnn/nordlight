@@ -1,0 +1,9 @@
+node_modules/
+dist/
+release/
+app/native/screensync/ScreenSyncHelper
+*.log
+.DS_Store
+
+# Stray local working copy, not part of the published project
+/daemon copy/

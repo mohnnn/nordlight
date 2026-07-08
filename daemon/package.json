@@ -1,0 +1,19 @@
+{
+  "name": "rgb-led-daemon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pure Node.js daemon for Robobloq SyncLight RGBI strips — LED detection + effects, no Electron",
+  "main": "server.js",
+  "scripts": {
+    "start": "nodemon server.js",
+    "pm2:start": "pm2 start ecosystem.config.js",
+    "pm2:stop": "pm2 stop rgb-led-daemon",
+    "pm2:restart": "pm2 restart rgb-led-daemon",
+    "pm2:logs": "pm2 logs rgb-led-daemon"
+  },
+  "dependencies": {
+    "hap-nodejs": "^0.14.3",
+    "node-hid": "^3.3.0",
+    "sharp": "^0.33.0"
+  }
+}

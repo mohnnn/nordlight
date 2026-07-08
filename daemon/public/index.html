@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RGB Strip Control</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header>
+    <h1>RGB Strip</h1>
+    <div id="status" class="status">
+      <span id="dot" class="dot"></span>
+      <span id="statusText">connecting…</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="detectPanel" class="card">
+      <h2><span class="step">1</span> Detect LEDs</h2>
+      <p class="hint">Run this once after installing the strip, or whenever you re-route it.</p>
+
+      <div class="row">
+        <button id="autoDetectBtn">Auto-detect count</button>
+        <span id="autoDetectResult" class="hint"></span>
+      </div>
+
+      <div class="row">
+        <label>Walk test total <input id="walkTotal" type="number" min="1" max="253" value="60"></label>
+        <button id="walkStartBtn">Start walk test</button>
+        <button id="walkStopBtn" disabled>Stop</button>
+      </div>
+
+      <div id="walkControls" class="row" hidden>
+        <button id="walkPrevBtn">◀ Prev</button>
+        <span id="walkIndex" class="walk-index">LED 1 / 60</span>
+        <button id="walkNextBtn">Next ▶</button>
+      </div>
+      <p class="hint">Watch the strip. Step through with Next/Prev until the lit dot reaches the
+      physical end of your strip — that's your true count. Note which physical side LED 1 lights up on.</p>
+
+      <div class="row">
+        <label>True LED count <input id="confirmCount" type="number" min="1" max="253" value="60"></label>
+        <label><input id="confirmReversed" type="checkbox"> LED 1 is on the right / end (reversed)</label>
+        <button id="confirmBtn">Save calibration</button>
+      </div>
+      <p class="hint">"Reversed" flips effect direction so animations travel the way you actually mounted the strip.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span> Color</h2>
+      <div class="row">
+        <input id="colorPicker" type="color" value="#ff0000">
+        <button id="applyColorBtn">Apply solid color</button>
+        <button id="offBtn">Off</button>
+      </div>
+      <div class="row">
+        <label>Brightness <input id="brightness" type="range" min="1" max="255" value="200"></label>
+        <span id="brightnessVal">200</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">3</span> Effects</h2>
+      <div class="row">
+        <label>Speed <input id="speed" type="range" min="5" max="100" value="50"></label>
+        <span id="speedVal">50</span>
+      </div>
+      <div class="row">
+        <label>FPS <input id="fps" type="range" min="1" max="60" value="12"></label>
+        <span id="fpsVal">12</span>
+        <span class="hint">requested · actual: <span id="actualFps">0</span>/s</span>
+      </div>
+      <p class="hint">This strip's controller can crash if streamed too fast. Raise FPS while an effect
+      is running and watch "actual" below it — once actual stops climbing with requested, that's the
+      real ceiling (frames are being coalesced, not lost). If actual ever drops to 0, the connection died:
+      back off below your last stable value.</p>
+      <div id="effectGrid" class="effect-grid"></div>
+      <div id="effectParamsPanel" class="params-panel" hidden></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">4</span> Hardware effects (fallback)</h2>
+      <p class="hint">Runs on the strip's own controller — a single command, no continuous
+      streaming. Use this if software effects above ever destabilize the connection.</p>
+      <div class="row">
+        <label>Speed <input id="hwSpeed" type="range" min="5" max="100" value="50"></label>
+        <span id="hwSpeedVal">50</span>
+      </div>
+      <div id="hwEffectGrid" class="effect-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">5</span> Screen sync</h2>
+      <p class="hint">Mirrors your monitor's edge colors onto the strip. Needs <strong>Screen
+      Recording</strong> permission for whichever terminal/app is running this daemon
+      (System Settings → Privacy &amp; Security → Screen Recording) — grant it and restart
+      the daemon if capture keeps failing.</p>
+
+      <div class="row">
+        <label><input id="syncEnable" type="checkbox"> Enable screen sync</label>
+        <span class="hint">off by default — loads an extra native image library only once enabled</span>
+      </div>
+
+      <div class="row">
+        <label>Display <select id="syncDisplay"></select></label>
+      </div>
+
+      <div class="row">
+        <button id="syncStartBtn">Start screen sync</button>
+        <button id="syncStopBtn" disabled>Stop</button>
+        <span class="hint">cycle: <span id="syncCycleMs">–</span>ms</span>
+      </div>
+      <div class="row"><span id="syncError" class="hint"></span></div>
+
+      <div class="row">
+        <label>FPS <input id="syncFps" type="range" min="2" max="20" value="5"></label>
+        <span id="syncFpsVal">5</span>
+        <span class="hint">(requesting faster than the cycle time achieves nothing — watch "cycle" above)</span>
+      </div>
+      <div class="row">
+        <label>Smoothing <input id="syncSmoothing" type="range" min="0" max="95" value="50"></label>
+        <span id="syncSmoothingVal">50</span>
+      </div>
+      <div class="row">
+        <label>Saturation <input id="syncSaturation" type="range" min="50" max="250" value="115"></label>
+        <span id="syncSaturationVal">115</span>
+      </div>
+
+      <p class="hint">Perimeter mapping (from your walk test: 1-17 left, 18-46 top, 47-60 right).
+      Direction is a guess — if a segment visibly runs backwards, flip its checkbox below and save.</p>
+      <div class="row"><strong style="width:50px">Left</strong>
+        <label>from <input id="segLeftFrom" type="number" min="1" max="253" value="1"></label>
+        <label>to <input id="segLeftTo" type="number" min="1" max="253" value="17"></label>
+        <label><input id="segLeftRev" type="checkbox"> reverse</label>
+      </div>
+      <div class="row"><strong style="width:50px">Top</strong>
+        <label>from <input id="segTopFrom" type="number" min="1" max="253" value="18"></label>
+        <label>to <input id="segTopTo" type="number" min="1" max="253" value="46"></label>
+        <label><input id="segTopRev" type="checkbox"> reverse</label>
+      </div>
+      <div class="row"><strong style="width:50px">Right</strong>
+        <label>from <input id="segRightFrom" type="number" min="1" max="253" value="47"></label>
+        <label>to <input id="segRightTo" type="number" min="1" max="253" value="60"></label>
+        <label><input id="segRightRev" type="checkbox"> reverse</label>
+      </div>
+      <div class="row"><button id="segSaveBtn">Save mapping</button></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">6</span> Apple HomeKit</h2>
+      <p class="hint" id="hkUnavailable" hidden>hap-nodejs isn't installed — run <code>npm install</code> in led-daemon
+      to enable HomeKit.</p>
+      <div class="row">
+        <label><input id="hkEnable" type="checkbox"> Enable HomeKit bridge</label>
+        <span id="hkRunning" class="hint"></span>
+      </div>
+      <div class="row" id="hkPairingRow" hidden>
+        <span class="hint">Add in the Home app → + → Add Accessory → More options → "RGB Strip" — pairing code:</span>
+        <strong id="hkPincode">–</strong>
+      </div>
+      <p class="hint">Exposes On/Off, Brightness, and full color to Apple Home and Siri. Effects and
+      screen sync aren't representable as a single color, so HomeKit's display goes stale while
+      those run — switching back to a solid color re-syncs it.</p>
+    </section>
+  </main>
+
+<script src="/app.js"></script>
+</body>
+</html>

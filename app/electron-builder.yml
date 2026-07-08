@@ -1,0 +1,76 @@
+appId: com.norlight.app
+productName: Nor Light
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - src/main/**
+  - src/preload/**
+  - core/**
+  - dist/renderer/**
+  - package.json
+
+# The HomeKit bridge (core/homekit.js) forks homekit-child.js with a real
+# system Node binary, not Electron's — plain Node has no concept of asar
+# archives, so both the child script itself and everything it requires
+# (hap-nodejs + its transitive deps) must exist as real files on disk.
+asarUnpack:
+  - "core/**"
+  - "**/node_modules/**"
+
+# node-hid v3 is N-API — its bundled prebuild loads in Electron as-is, so no
+# electron-rebuild / node-gyp step is needed (or wanted; gyp isn't set up here).
+npmRebuild: false
+
+mac:
+  icon: build/icon.icns
+  category: public.app-category.utilities
+  target:
+    - dmg
+    - zip
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  extraResources:
+    # Native ScreenCaptureKit capture helper (built by native/screensync/build.sh).
+    # Windows/Linux use core/screen-sync-electron.js instead — no native helper.
+    - from: native/screensync/ScreenSyncHelper
+      to: ScreenSyncHelper
+  extendInfo:
+    NSMicrophoneUsageDescription: "Audio-reactive lighting uses the microphone (or system audio) to drive the LED strip."
+    # macOS Sonoma+ gates mDNS/Bonjour (used by the HomeKit bridge to advertise
+    # the accessory) behind the "Local Network" privacy permission. A packaged,
+    # code-signed app has its own bundle id/TCC entry and needs these declared
+    # to be prompted/granted at all — the shared dev Electron binary used by
+    # `npm start` may already carry a blanket grant from other Electron apps,
+    # which is why this only breaks in the built app.
+    NSLocalNetworkUsageDescription: "Nor Light advertises the LED strip as a HomeKit accessory on your local network so the Home app and Siri can control it."
+    NSBonjourServices:
+      - "_hap._tcp"
+
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+
+linux:
+  icon: build/icon.png
+  category: Utility
+  target:
+    - AppImage
+    - deb
+  desktop:
+    entry:
+      Name: Nor Light
+      Comment: Ambient LED strip control with screen sync and HomeKit
+      Categories: Utility;

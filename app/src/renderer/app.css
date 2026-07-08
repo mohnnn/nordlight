@@ -1,0 +1,135 @@
+/* macOS-native feel: system font, vibrancy-friendly translucency, automatic
+   light/dark via prefers-color-scheme (nativeTheme.themeSource drives it). */
+
+:root {
+  color-scheme: light dark;
+  --accent: #6e7bff;
+  --accent-2: #5b6ce6;
+  --red: #ff453a;
+  --green: #30d158;
+  --orange: #ff9f0a;
+
+  --text: rgba(255, 255, 255, 0.9);
+  --text-dim: rgba(255, 255, 255, 0.55);
+  --text-faint: rgba(255, 255, 255, 0.35);
+  --panel: rgba(255, 255, 255, 0.055);
+  --panel-2: rgba(255, 255, 255, 0.09);
+  --stroke: rgba(255, 255, 255, 0.1);
+  --stroke-soft: rgba(255, 255, 255, 0.06);
+  --sidebar-active: rgba(255, 255, 255, 0.12);
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --text: rgba(0, 0, 0, 0.85);
+    --text-dim: rgba(0, 0, 0, 0.5);
+    --text-faint: rgba(0, 0, 0, 0.32);
+    --panel: rgba(0, 0, 0, 0.04);
+    --panel-2: rgba(0, 0, 0, 0.065);
+    --stroke: rgba(0, 0, 0, 0.1);
+    --stroke-soft: rgba(0, 0, 0, 0.06);
+    --sidebar-active: rgba(0, 0, 0, 0.08);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+  }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: transparent; /* let the window vibrancy show through */
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+
+#app { height: 100%; }
+
+h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 4px; }
+h3 {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-dim); margin-bottom: 10px;
+}
+
+.hint { font-size: 11.5px; color: var(--text-faint); line-height: 1.5; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--stroke-soft);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row + .row { margin-top: 10px; }
+.spread { justify-content: space-between; }
+.grow { flex: 1; }
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  padding: 6px 13px;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.08s ease;
+}
+button:hover:not(:disabled) { background: var(--sidebar-active); }
+button:active:not(:disabled) { transform: scale(0.97); }
+button:disabled { opacity: 0.35; cursor: default; }
+button.primary {
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  border-color: transparent;
+  color: #fff;
+  font-weight: 500;
+}
+button.danger { color: var(--red); }
+button.active {
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  border-color: transparent;
+  color: #fff;
+}
+
+input[type="text"], input[type="number"], input[type="time"], select {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  padding: 5px 8px;
+  outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+input[type="number"] { width: 64px; }
+
+input[type="color"] {
+  width: 34px; height: 26px;
+  padding: 1px; border: 1px solid var(--stroke); border-radius: 6px;
+  background: none; cursor: pointer;
+}
+
+input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px; }
+
+label { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: var(--stroke); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+.mono { font-variant-numeric: tabular-nums; }
+
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--red); box-shadow: 0 0 6px rgba(255, 69, 58, 0.6);
+}
+.dot.on { background: var(--green); box-shadow: 0 0 6px rgba(48, 209, 88, 0.6); }
