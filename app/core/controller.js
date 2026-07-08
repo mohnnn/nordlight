@@ -124,24 +124,23 @@ class Controller extends EventEmitter {
   _emit() { this.emit('state', this.getState()); }
 
   /**
-   * Reassert hardware brightness before turning on an effect/audio/sync, floored so a
-   * near-zero relic never hides what's supposed to be visibly on. this.state.brightness
-   * can end up pinned there because the Home app's brightness slider sends a stream of
-   * intermediate values while being dragged down to off (e.g. 200 -> ... -> 2), and each
-   * one gets persisted as the "current" brightness before the final on:false write lands.
-   * Also pushes the corrected value back into HomeKit — otherwise the Home app's own
-   * cached Brightness characteristic stays pinned near zero, which it renders as the
-   * tile looking "off" even after the On characteristic goes true.
+   * Reassert hardware brightness to full before turning on an effect/audio/sync — a
+   * running effect already drives per-LED color/intensity itself, so the hardware
+   * brightness register is just a dimmer on top of that and should be all the way up.
+   * This also fixes state.brightness getting pinned near zero: the Home app's
+   * brightness slider sends a stream of intermediate values while being dragged down
+   * to off (e.g. 200 -> ... -> 2), each persisted as the "current" brightness before
+   * the final on:false write lands, which would otherwise make the next "turn on
+   * Rainbow" invisibly dim. Also pushes the new value back into HomeKit — otherwise
+   * the Home app's own cached Brightness characteristic stays stale, which it renders
+   * as the tile looking "off" even after the On characteristic goes true.
    */
   _reassertBrightness() {
-    const floor = 26; // ~10% of 255 — dim but clearly visible, not a full reset of the user's chosen level
-    if (this.state.brightness < floor) {
-      this.state.brightness = floor;
-      this.cfg.brightness = floor;
-      this.save();
-    }
-    this.device.setBrightness(this.state.brightness).catch(() => {});
-    this.homekit.update({ brightness255: this.state.brightness });
+    this.state.brightness = 255;
+    this.cfg.brightness = 255;
+    this.save();
+    this.device.setBrightness(255).catch(() => {});
+    this.homekit.update({ brightness255: 255 });
   }
 
   getState() {
