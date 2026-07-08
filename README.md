@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/hero.svg" alt="Nor Light — desktop monitor background LED strip control, screen sync, Apple HomeKit, macOS/Windows/Linux" width="100%">
+</p>
+
 # Nor Light
 
 **Desktop monitor background LED light strip control — with real screen sync,

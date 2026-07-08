@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a0c12"/>
+      <stop offset="100%" stop-color="#040508"/>
+    </linearGradient>
+    <linearGradient id="ledRow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.0%" stop-color="rgb(105,42,237)"/>
+      <stop offset="1.8%" stop-color="rgb(87,42,237)"/>
+      <stop offset="3.6%" stop-color="rgb(68,42,237)"/>
+      <stop offset="5.5%" stop-color="rgb(50,42,237)"/>
+      <stop offset="7.3%" stop-color="rgb(42,52,237)"/>
+      <stop offset="9.1%" stop-color="rgb(42,70,237)"/>
+      <stop offset="10.9%" stop-color="rgb(42,88,237)"/>
+      <stop offset="12.7%" stop-color="rgb(42,106,237)"/>
+      <stop offset="14.5%" stop-color="rgb(42,124,237)"/>
+      <stop offset="16.4%" stop-color="rgb(42,143,237)"/>
+      <stop offset="18.2%" stop-color="rgb(42,161,237)"/>
+      <stop offset="20.0%" stop-color="rgb(42,179,237)"/>
+      <stop offset="21.8%" stop-color="rgb(42,197,237)"/>
+      <stop offset="23.6%" stop-color="rgb(42,215,237)"/>
+      <stop offset="25.5%" stop-color="rgb(42,233,237)"/>
+      <stop offset="27.3%" stop-color="rgb(42,237,223)"/>
+      <stop offset="29.1%" stop-color="rgb(42,237,205)"/>
+      <stop offset="30.9%" stop-color="rgb(42,237,187)"/>
+      <stop offset="32.7%" stop-color="rgb(42,237,169)"/>
+      <stop offset="34.5%" stop-color="rgb(42,237,151)"/>
+      <stop offset="36.4%" stop-color="rgb(42,237,133)"/>
+      <stop offset="38.2%" stop-color="rgb(42,237,115)"/>
+      <stop offset="40.0%" stop-color="rgb(42,237,97)"/>
+      <stop offset="41.8%" stop-color="rgb(42,237,79)"/>
+      <stop offset="43.6%" stop-color="rgb(42,237,61)"/>
+      <stop offset="45.5%" stop-color="rgb(42,237,43)"/>
+      <stop offset="47.3%" stop-color="rgb(60,237,42)"/>
+      <stop offset="49.1%" stop-color="rgb(78,237,42)"/>
+      <stop offset="50.9%" stop-color="rgb(96,237,42)"/>
+      <stop offset="52.7%" stop-color="rgb(114,237,42)"/>
+      <stop offset="54.5%" stop-color="rgb(132,237,42)"/>
+      <stop offset="56.4%" stop-color="rgb(150,237,42)"/>
+      <stop offset="58.2%" stop-color="rgb(168,237,42)"/>
+      <stop offset="60.0%" stop-color="rgb(187,237,42)"/>
+      <stop offset="61.8%" stop-color="rgb(205,237,42)"/>
+      <stop offset="63.6%" stop-color="rgb(223,237,42)"/>
+      <stop offset="65.5%" stop-color="rgb(237,234,42)"/>
+      <stop offset="67.3%" stop-color="rgb(237,216,42)"/>
+      <stop offset="69.1%" stop-color="rgb(237,198,42)"/>
+      <stop offset="70.9%" stop-color="rgb(237,179,42)"/>
+      <stop offset="72.7%" stop-color="rgb(237,161,42)"/>
+      <stop offset="74.5%" stop-color="rgb(237,143,42)"/>
+      <stop offset="76.4%" stop-color="rgb(237,125,42)"/>
+      <stop offset="78.2%" stop-color="rgb(237,107,42)"/>
+      <stop offset="80.0%" stop-color="rgb(237,89,42)"/>
+      <stop offset="81.8%" stop-color="rgb(237,71,42)"/>
+      <stop offset="83.6%" stop-color="rgb(237,53,42)"/>
+      <stop offset="85.5%" stop-color="rgb(237,42,50)"/>
+      <stop offset="87.3%" stop-color="rgb(237,42,68)"/>
+      <stop offset="89.1%" stop-color="rgb(237,42,86)"/>
+      <stop offset="90.9%" stop-color="rgb(237,42,104)"/>
+      <stop offset="92.7%" stop-color="rgb(237,42,122)"/>
+      <stop offset="94.5%" stop-color="rgb(237,42,140)"/>
+      <stop offset="96.4%" stop-color="rgb(237,42,158)"/>
+      <stop offset="98.2%" stop-color="rgb(237,42,176)"/>
+      <stop offset="100.0%" stop-color="rgb(237,42,194)"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="white" stop-opacity="0"/>
+      <stop offset="62%" stop-color="white" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="white" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="fadeMask">
+      <rect x="0" y="0" width="1200" height="400" fill="url(#fade)"/>
+    </mask>
+    <filter id="blur" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+    <radialGradient id="vignette" cx="50%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#04050a" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#04050a" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#04050a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="400" fill="url(#bg)"/>
+
+  <g mask="url(#fadeMask)">
+    <rect x="-40" y="195" width="1280" height="220" fill="url(#ledRow)" filter="url(#blur)" opacity="0.75"/>
+  </g>
+
+  <rect x="0" y="0" width="1200" height="290" fill="url(#vignette)"/>
+
+  <text x="600.0" y="128" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="66" font-weight="700" fill="#f8f9fb" letter-spacing="-1.5">Nor Light</text>
+  <text x="600.0" y="172" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="23" fill="#c7cbd4">Desktop monitor background LED strip control</text>
+  <text x="600.0" y="203" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="23" fill="#c7cbd4">Screen sync &#183; Apple HomeKit &#183; macOS / Windows / Linux</text>
+
+  <g font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" fill="#e3e5ea">
+    <rect x="340.0" y="236" width="150" height="32" rx="16" fill="#04050a" fill-opacity="0.45" stroke="#565d6e"/>
+    <text x="415.0" y="257" text-anchor="middle">macOS</text>
+    <rect x="504.0" y="236" width="150" height="32" rx="16" fill="#04050a" fill-opacity="0.45" stroke="#565d6e"/>
+    <text x="579.0" y="257" text-anchor="middle">Windows</text>
+    <rect x="668.0" y="236" width="150" height="32" rx="16" fill="#04050a" fill-opacity="0.45" stroke="#565d6e"/>
+    <text x="743.0" y="257" text-anchor="middle">Linux</text>
+  </g>
+
+  <rect x="1.5" y="355" width="18.4" height="15" rx="2.5" fill="rgb(105,42,237)"/><rect x="22.9" y="355" width="18.4" height="15" rx="2.5" fill="rgb(87,42,237)"/><rect x="44.4" y="355" width="18.4" height="15" rx="2.5" fill="rgb(68,42,237)"/><rect x="65.8" y="355" width="18.4" height="15" rx="2.5" fill="rgb(50,42,237)"/><rect x="87.2" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,52,237)"/><rect x="108.6" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,70,237)"/><rect x="130.1" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,88,237)"/><rect x="151.5" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,106,237)"/><rect x="172.9" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,124,237)"/><rect x="194.4" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,143,237)"/><rect x="215.8" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,161,237)"/><rect x="237.2" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,179,237)"/><rect x="258.6" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,197,237)"/><rect x="280.1" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,215,237)"/><rect x="301.5" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,233,237)"/><rect x="322.9" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,237,223)"/><rect x="344.4" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,237,205)"/><rect x="365.8" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,237,187)"/><rect x="387.2" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,237,169)"/><rect x="408.6" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,237,151)"/><rect x="430.1" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,237,133)"/><rect x="451.5" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,237,115)"/><rect x="472.9" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,237,97)"/><rect x="494.4" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,237,79)"/><rect x="515.8" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,237,61)"/><rect x="537.2" y="355" width="18.4" height="15" rx="2.5" fill="rgb(42,237,43)"/><rect x="558.6" y="355" width="18.4" height="15" rx="2.5" fill="rgb(60,237,42)"/><rect x="580.1" y="355" width="18.4" height="15" rx="2.5" fill="rgb(78,237,42)"/><rect x="601.5" y="355" width="18.4" height="15" rx="2.5" fill="rgb(96,237,42)"/><rect x="622.9" y="355" width="18.4" height="15" rx="2.5" fill="rgb(114,237,42)"/><rect x="644.4" y="355" width="18.4" height="15" rx="2.5" fill="rgb(132,237,42)"/><rect x="665.8" y="355" width="18.4" height="15" rx="2.5" fill="rgb(150,237,42)"/><rect x="687.2" y="355" width="18.4" height="15" rx="2.5" fill="rgb(168,237,42)"/><rect x="708.6" y="355" width="18.4" height="15" rx="2.5" fill="rgb(187,237,42)"/><rect x="730.1" y="355" width="18.4" height="15" rx="2.5" fill="rgb(205,237,42)"/><rect x="751.5" y="355" width="18.4" height="15" rx="2.5" fill="rgb(223,237,42)"/><rect x="772.9" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,234,42)"/><rect x="794.4" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,216,42)"/><rect x="815.8" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,198,42)"/><rect x="837.2" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,179,42)"/><rect x="858.6" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,161,42)"/><rect x="880.1" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,143,42)"/><rect x="901.5" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,125,42)"/><rect x="922.9" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,107,42)"/><rect x="944.4" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,89,42)"/><rect x="965.8" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,71,42)"/><rect x="987.2" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,53,42)"/><rect x="1008.6" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,42,50)"/><rect x="1030.1" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,42,68)"/><rect x="1051.5" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,42,86)"/><rect x="1072.9" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,42,104)"/><rect x="1094.4" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,42,122)"/><rect x="1115.8" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,42,140)"/><rect x="1137.2" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,42,158)"/><rect x="1158.6" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,42,176)"/><rect x="1180.1" y="355" width="18.4" height="15" rx="2.5" fill="rgb(237,42,194)"/>
+</svg>
