@@ -96,10 +96,15 @@ class Controller extends EventEmitter {
           // register) and never touch brightness — reassert it so a stale/near-
           // zero register from an earlier off doesn't make this invisible.
           this._reassertBrightness();
-          this.effects.start(id, { ...(this.cfg.effectParams[id] || {}), speed: this.state.speed });
+          // Honor the user's saved customization for this effect (color, min,
+          // and especially speed) exactly as the Effects view would apply it —
+          // saved speed wins over the session slider default.
+          const params = this.cfg.effectParams[id] || {};
+          if (params.speed !== undefined) this.state.speed = params.speed;
+          this.effects.start(id, { speed: this.state.speed, ...params });
           this.state.mode = 'effect';
           this.state.effect = id;
-          this.homekit.update({ on: true });
+          this.homekit.update({ on: true, effect: id });
         } else {
           this.effects.stop();
           this.state.mode = 'off';

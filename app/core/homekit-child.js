@@ -120,7 +120,18 @@ function start({ cfg, modes, initialColor }) {
 
   bulbService.getCharacteristic(Characteristic.On)
     .onGet(() => state.on)
-    .onSet((value) => { state.on = !!value; push(); });
+    .onSet((value) => {
+      const on = !!value;
+      // Siri resolving "turn on Rainbow" (and the Home app's grouped accessory
+      // tile) writes On=true to the Lightbulb alongside the Switch. While a
+      // mode is running that redundant write must not fall through to push():
+      // the app side treats a bulb write as "set static color", which would
+      // kill the effect, repaint the last solid color, and bounce the switch
+      // back off in Home. On=false is a real intent and passes through.
+      if (on && state.activeMode) { state.on = true; return; }
+      state.on = on;
+      push();
+    });
 
   bulbService.getCharacteristic(Characteristic.Brightness)
     .onGet(() => state.brightness)

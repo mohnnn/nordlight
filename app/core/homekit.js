@@ -21,11 +21,11 @@
  * color) — most effects aren't representable in that model, so they just
  * leave HomeKit's "last known" state stale, same as the old app.
  *
- * Rainbow and Breathing are the exception: each gets its own Switch service
- * on the same accessory, so it's reachable from the Home app / Siri ("turn
- * on Rainbow") even though it can't be expressed as a Lightbulb color.
- * Turning one on turns the other (and the Lightbulb) off — the strip can
- * only run one thing at a time.
+ * Rainbow, Breathing and Screen Sync are the exception: each gets its own
+ * Switch service on the same accessory, so it's reachable from the Home app /
+ * Siri ("turn on Rainbow") even though it can't be expressed as a Lightbulb
+ * color. Turning one on turns the others off — the strip can only run one
+ * thing at a time.
  */
 
 const fs = require('fs');
@@ -72,7 +72,7 @@ class HomeKitBridge {
     this.cfg = cfg; // persisted slice: { pincode, username, modes }
     this.save = save; // () => persist cfg
     this.onSet = onSet; // ({on, brightness, hue, sat, rgb}) => void
-    this.onEffect = onEffect; // (id, on) => void — a mode switch was toggled
+    this.onEffect = onEffect; // (kind, id, on) => void — a mode switch was toggled
     this.initialColor = initialColor;
     this.child = null;
     this.running = false;
@@ -89,7 +89,11 @@ class HomeKitBridge {
 
   /** Fixed set of extra Switch services published alongside the Lightbulb — not user-configurable. */
   get modes() {
-    return [{ id: 'rainbow', kind: 'effect' }, { id: 'breathing', kind: 'effect' }];
+    return [
+      { id: 'rainbow', kind: 'effect' },
+      { id: 'breathing', kind: 'effect' },
+      { id: 'screenSync', kind: 'screenSync' },
+    ];
   }
 
   /** X-HM:// setup payload — rendered as a QR code the Home app / iPhone camera can scan to pair. */
@@ -169,7 +173,7 @@ class HomeKitBridge {
         if (this.onSet) this.onSet(msg.payload);
         break;
       case 'onEffect':
-        if (this.onEffect) this.onEffect(msg.id, msg.on);
+        if (this.onEffect) this.onEffect(msg.kind, msg.id, msg.on);
         break;
     }
   }
