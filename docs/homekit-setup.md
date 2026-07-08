@@ -9,9 +9,11 @@ inside the app.
 
 - **A lightbulb accessory** — on/off, brightness, and color map to the
   strip's current static color/effect.
-- **A "Rainbow" switch** — a sentinel toggle Siri/Home can flip to start
-  screen sync or a running effect (HomeKit's lightbulb model doesn't have a
-  concept of "ambient mode", so this is the accessory-model workaround).
+- **A "Rainbow" switch and a "Breathing" switch** — sentinel toggles
+  Siri/Home can flip to start one of those effects (HomeKit's lightbulb model
+  doesn't have a concept of "ambient mode", so this is the accessory-model
+  workaround). Only one runs at a time — turning one on turns the other (and
+  the lightbulb) off — and turning the running one off turns the light off too.
 - Full Siri support ("Hey Siri, turn on the desk light") and Home app
   automations (sunset triggers, presence, scenes alongside your other
   HomeKit accessories).

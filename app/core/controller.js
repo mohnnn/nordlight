@@ -15,7 +15,7 @@ const EventEmitter = require('events');
 
 const Device = require('./device');
 const Detector = require('./detect');
-const { EffectEngine, EFFECT_LIST } = require('./effects');
+const { EffectEngine } = require('./effects');
 const ScreenSync = require('./screen-sync');
 const { HomeKitBridge } = require('./homekit');
 const config = require('./config');
@@ -359,32 +359,6 @@ class Controller extends EventEmitter {
     this.cfg.homekitApp.enabled = enabled;
     this.save();
     if (enabled) this.homekit.start(); else this.homekit.stop();
-    this._emit();
-    return this.getState();
-  }
-
-  /**
-   * Which effects/services get their own advertised Switch service in HomeKit/Siri.
-   * Each entry is `{ id, kind, name? }` — kind 'effect' (id is an effects.js id)
-   * or 'screenSync' (only one instance makes sense, id is always 'screenSync').
-   * `name` is an optional custom Home app label, overriding the default.
-   */
-  setHomekitModes(modes) {
-    const validEffect = new Set(EFFECT_LIST.map((e) => e.id));
-    const seen = new Set();
-    const clean = [];
-    for (const m of (Array.isArray(modes) ? modes : [])) {
-      if (!m || typeof m !== 'object') continue;
-      const kind = m.kind === 'screenSync' ? 'screenSync' : 'effect';
-      const id = kind === 'screenSync' ? 'screenSync' : m.id;
-      if (kind === 'effect' && !validEffect.has(id)) continue;
-      const key = `${kind}:${id}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const name = typeof m.name === 'string' && m.name.trim() ? m.name.trim().slice(0, 64) : undefined;
-      clean.push(name ? { id, kind, name } : { id, kind });
-    }
-    this.homekit.setModes(clean);
     this._emit();
     return this.getState();
   }

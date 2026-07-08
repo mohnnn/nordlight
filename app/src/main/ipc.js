@@ -66,7 +66,6 @@ function registerIpc({ controller, scenes, scheduler, cfg }) {
       setupUri: controller.homekitSetupUri,
     }),
     setHomekitEnabled: (en) => controller.setHomekitEnabled(en),
-    setHomekitModes: (modes) => controller.setHomekitModes(modes),
 
     // ── calibration ──
     autoDetect: () => controller.autoDetect(),

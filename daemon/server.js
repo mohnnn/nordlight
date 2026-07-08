@@ -78,17 +78,17 @@ const homekit = new HomeKitBridge({
     state.effect = null;
     homekit.update({ effect: null }); // solid color / off from Siri implies leaving Rainbow, if it was running
   },
-  // Rainbow Switch toggled from the Home app / Siri ("turn on Rainbow").
-  onEffect: (on) => {
+  // Rainbow/Breathing Switch toggled from the Home app / Siri ("turn on Rainbow").
+  onEffect: (id, on) => {
     screenSync.stop();
     if (on) {
       // Effects stream per-LED color (a separate command from the strip's hardware
       // brightness register) and never touch brightness themselves — reassert it so
       // a stale/near-zero register from an earlier off doesn't make this invisible.
       device.setBrightness(state.brightness).catch(() => {});
-      effects.start('rainbow', { speed: state.speed });
+      effects.start(id, { ...(cfg.effectParams[id] || {}), speed: state.speed });
       state.mode = 'effect';
-      state.effect = 'rainbow';
+      state.effect = id;
       homekit.update({ on: true });
     } else {
       effects.stop();

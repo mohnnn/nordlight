@@ -8,7 +8,7 @@ export const state = writable({
   effect: null, speed: 50, fps: 12, effectParams: {},
   actualFps: 0, walk: { running: false },
   screenSync: { enabled: false, running: false, segments: {} },
-  homekit: { available: false, enabled: false, running: false, modes: [{ id: 'rainbow', kind: 'effect' }] },
+  homekit: { available: false, enabled: false, running: false },
   scenes: [], audio: {},
 });
 

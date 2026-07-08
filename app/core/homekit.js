@@ -18,14 +18,13 @@
  * need any of this since it already runs on a real Node.
  *
  * The Lightbulb service exposes On/Brightness/Hue/Saturation (a single solid
- * color) — most effects and screen sync aren't representable in that model,
- * so they just leave HomeKit's "last known" state stale, same as the old app.
+ * color) — most effects aren't representable in that model, so they just
+ * leave HomeKit's "last known" state stale, same as the old app.
  *
- * Effects and Screen Sync are the exception: one extra Switch service per
- * configured entry in `cfg.modes` (`{ id, kind: 'effect'|'screenSync', name? }`)
- * sits on the same accessory, so each is reachable from the Home app / Siri
- * ("turn on Fire") even though it can't be expressed as a Lightbulb color.
- * Turning one on turns any other running mode switch off — the strip can
+ * Rainbow and Breathing are the exception: each gets its own Switch service
+ * on the same accessory, so it's reachable from the Home app / Siri ("turn
+ * on Rainbow") even though it can't be expressed as a Lightbulb color.
+ * Turning one on turns the other (and the Lightbulb) off — the strip can
  * only run one thing at a time.
  */
 
@@ -88,26 +87,13 @@ class HomeKitBridge {
   isRunning() { return this.running; }
   get pincode() { return this.cfg.pincode; }
 
-  /**
-   * Each advertised service is `{ id, kind, name? }` — kind is 'effect' (id is
-   * an effects.js effect id) or 'screenSync' (id is always 'screenSync').
-   * `name`, if set, overrides the default Home app label. Older configs stored
-   * this as a plain array of effect id strings — normalize those on read.
-   */
+  /** Fixed set of extra Switch services published alongside the Lightbulb — not user-configurable. */
   get modes() {
-    const raw = this.cfg.modes && this.cfg.modes.length ? this.cfg.modes : [{ id: 'rainbow', kind: 'effect' }];
-    return raw.map((m) => (typeof m === 'string' ? { id: m, kind: 'effect' } : m));
+    return [{ id: 'rainbow', kind: 'effect' }, { id: 'breathing', kind: 'effect' }];
   }
 
   /** X-HM:// setup payload — rendered as a QR code the Home app / iPhone camera can scan to pair. */
   get setupUri() { return this.setupUriValue; }
-
-  /** Change which effects/services get their own Switch service. Republishes if already running. */
-  setModes(modes) {
-    this.cfg.modes = Array.isArray(modes) && modes.length ? modes : [{ id: 'rainbow', kind: 'effect' }];
-    this.save();
-    if (this.running) { this.stop(); this.start(); }
-  }
 
   start() {
     if (this.running) return true;

@@ -10,9 +10,10 @@
  * color) — most effects and screen sync aren't representable in that model,
  * so they just leave HomeKit's "last known" state stale, same as the old app.
  *
- * Rainbow is the exception: a second "Rainbow" Switch service sits on the
- * same accessory, so it's reachable from the Home app / Siri ("turn on
- * Rainbow") even though it can't be expressed as a Lightbulb color.
+ * Rainbow and Breathing are the exception: each gets its own Switch service
+ * on the same accessory, so it's reachable from the Home app / Siri ("turn
+ * on Rainbow") even though it can't be expressed as a Lightbulb color.
+ * Turning one on turns the other (and the Lightbulb) off.
  */
 
 const os = require('os');
@@ -67,12 +68,13 @@ class HomeKitBridge {
     this.cfg = cfg; // persisted slice: { pincode, username }
     this.save = save; // () => persist cfg
     this.onSet = onSet; // ({on, brightness, hue, sat, rgb}) => void
-    this.onEffect = onEffect; // (on) => void — Rainbow switch toggled
+    this.onEffect = onEffect; // (id, on) => void — a mode switch was toggled ('rainbow' | 'breathing')
     this.accessory = null;
     this.bulb = null;
     this.rainbowSwitch = null;
+    this.breathingSwitch = null;
     const init = initialColor ? rgbToHsv(initialColor.r, initialColor.g, initialColor.b) : { h: 0, s: 0 };
-    this.state = { on: true, brightness: 100, hue: init.h, sat: init.s, rainbow: false };
+    this.state = { on: true, brightness: 100, hue: init.h, sat: init.s, activeMode: null };
     this.running = false;
 
     if (!this.cfg.username) { this.cfg.username = randomUsername(); this.save(); }
@@ -124,11 +126,13 @@ class HomeKitBridge {
 
     const rainbowSwitch = acc.addService(Service.Switch, 'Rainbow', 'rainbow');
     rainbowSwitch.getCharacteristic(Characteristic.On)
-      .onGet(() => this.state.rainbow)
-      .onSet((value) => {
-        this.state.rainbow = !!value;
-        if (this.onEffect) this.onEffect(this.state.rainbow);
-      });
+      .onGet(() => this.state.activeMode === 'rainbow')
+      .onSet((value) => this._onModeSwitch('rainbow', !!value));
+
+    const breathingSwitch = acc.addService(Service.Switch, 'Breathing', 'breathing');
+    breathingSwitch.getCharacteristic(Characteristic.On)
+      .onGet(() => this.state.activeMode === 'breathing')
+      .onSet((value) => this._onModeSwitch('breathing', !!value));
 
     acc.publish({
       username: this.cfg.username,
@@ -140,9 +144,27 @@ class HomeKitBridge {
     this.accessory = acc;
     this.bulb = bulb;
     this.rainbowSwitch = rainbowSwitch;
+    this.breathingSwitch = breathingSwitch;
     this.running = true;
     console.log(`[homekit] Bridge published. Pair with code: ${this.cfg.pincode}`);
     return true;
+  }
+
+  /** A mode Switch (Rainbow/Breathing) was toggled in the Home app / Siri. */
+  _onModeSwitch(id, on) {
+    if (on) {
+      this.state.activeMode = id;
+    } else if (this.state.activeMode === id) {
+      this.state.activeMode = null;
+    }
+    this._syncModeSwitches();
+    if (this.onEffect) this.onEffect(id, on);
+  }
+
+  _syncModeSwitches() {
+    const { Characteristic } = hap;
+    if (this.rainbowSwitch) this.rainbowSwitch.updateCharacteristic(Characteristic.On, this.state.activeMode === 'rainbow');
+    if (this.breathingSwitch) this.breathingSwitch.updateCharacteristic(Characteristic.On, this.state.activeMode === 'breathing');
   }
 
   _push() {
@@ -181,10 +203,10 @@ class HomeKitBridge {
       this.bulb.updateCharacteristic(Characteristic.Saturation, s);
     }
     if (effect !== undefined) {
-      const isRainbow = effect === 'rainbow';
-      if (this.state.rainbow !== isRainbow) {
-        this.state.rainbow = isRainbow;
-        this.rainbowSwitch.updateCharacteristic(Characteristic.On, isRainbow);
+      const key = (effect === 'rainbow' || effect === 'breathing') ? effect : null;
+      if (this.state.activeMode !== key) {
+        this.state.activeMode = key;
+        this._syncModeSwitches();
       }
     }
   }
@@ -195,6 +217,7 @@ class HomeKitBridge {
       this.accessory = null;
       this.bulb = null;
       this.rainbowSwitch = null;
+      this.breathingSwitch = null;
     }
     this.running = false;
   }

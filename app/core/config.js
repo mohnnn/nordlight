@@ -50,8 +50,6 @@ const DEFAULTS = {
     enabled: false,
     pincode: null,
     username: null,
-    // Extra HomeKit Switch services: [{ id, kind: 'effect'|'screenSync', name? }]
-    modes: [{ id: 'rainbow', kind: 'effect' }],
   },
 
   // ── Native-app additions ────────────────────────────────────────────────

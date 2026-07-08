@@ -64,9 +64,9 @@ To build from source, see [app/README.md](app/README.md).
 
 ## HomeKit
 
-Nor Light exposes the strip as a HomeKit lightbulb (+ a "Rainbow" switch for
-screen sync / effects) via its own HAP bridge — no Homebridge, no third-party
-hub. Setup and pairing: [docs/homekit-setup.md](docs/homekit-setup.md).
+Nor Light exposes the strip as a HomeKit lightbulb (+ a "Rainbow" switch and a
+"Breathing" switch for those effects) via its own HAP bridge — no Homebridge,
+no third-party hub. Setup and pairing: [docs/homekit-setup.md](docs/homekit-setup.md).
 
 ## Documentation
 

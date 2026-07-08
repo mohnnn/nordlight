@@ -1,5 +1,5 @@
 <script>
-  import { state, effects } from '../lib/stores.js';
+  import { state } from '../lib/stores.js';
   import { call } from '../lib/api.js';
   import Toggle from '../components/Toggle.svelte';
 
@@ -24,35 +24,6 @@
       }
     } catch (_) { /* card falls back to pincode-only */ }
     hkLoading = false;
-  }
-
-  // ── advertised modes ──
-  // Each checked effect/service gets its own Switch service in HomeKit/Siri, in
-  // addition to the Lightbulb (on/off/brightness/color). Only one can be "on" at
-  // a time — the strip can only run one thing — so turning one on turns the rest
-  // off. Each entry is `{ id, kind: 'effect' | 'screenSync', name? }`; `name`
-  // overrides the default Home app label.
-  $: modes = $state.homekit?.modes || [];
-  let pendingModes = null; // optimistic local copy while a toggle request is in flight
-  $: displayModes = pendingModes || modes;
-  $: screenSyncMode = displayModes.find((m) => m.kind === 'screenSync');
-
-  function findMode(kind, id) { return displayModes.find((m) => m.kind === kind && m.id === id); }
-
-  async function toggleService(kind, id, checked) {
-    const next = checked
-      ? [...displayModes, { kind, id }]
-      : displayModes.filter((m) => !(m.kind === kind && m.id === id));
-    pendingModes = next;
-    await call('setHomekitModes', next);
-    pendingModes = null;
-  }
-
-  async function renameService(kind, id, name) {
-    const next = displayModes.map((m) => (m.kind === kind && m.id === id ? { ...m, name: name || undefined } : m));
-    pendingModes = next;
-    await call('setHomekitModes', next);
-    pendingModes = null;
   }
 </script>
 
@@ -87,7 +58,7 @@
           </p>
           <p class="hint">
             Once paired: "Hey Siri, set Nor Light to blue", brightness, on/off,
-            plus one switch per mode below.
+            plus a Rainbow and a Breathing switch.
           </p>
         </div>
       </div>
@@ -97,51 +68,14 @@
 
 {#if $state.homekit?.available}
   <div class="card">
-    <h3>Advertise modes</h3>
-    <p class="hint" style="margin-bottom: 10px">
-      Each item checked here shows up as its own switch in the Home app / Siri
-      ("Hey Siri, turn on Fire"). Only one runs at a time, so turning one on
-      turns the others off — same as the physical strip. Give any of them a
-      custom name to change what Siri calls it.
+    <h3>Switches</h3>
+    <p class="hint">
+      Alongside the Lightbulb (color/brightness/on-off), Nor Light always exposes two
+      switches — <strong>Rainbow</strong> and <strong>Breathing</strong> — since the Home
+      app has no way to trigger an animated effect from a Lightbulb tile itself. Only one
+      can run at a time: turning one on turns the other (and the Lightbulb) off, and
+      turning the running one off turns the light off too.
     </p>
-    <div class="mode-grid">
-      {#each $effects as fx (fx.id)}
-        {@const m = findMode('effect', fx.id)}
-        <label class="mode-item">
-          <input type="checkbox"
-            checked={!!m}
-            disabled={!$state.homekit?.enabled}
-            on:change={(e) => toggleService('effect', fx.id, e.target.checked)} />
-          {#if m}
-            <input class="mode-name" type="text" placeholder={fx.name} value={m.name || ''}
-              disabled={!$state.homekit?.enabled}
-              on:change={(e) => renameService('effect', fx.id, e.target.value)} />
-          {:else}
-            <span>{fx.name}</span>
-          {/if}
-        </label>
-      {/each}
-      <label class="mode-item">
-        <input type="checkbox"
-          checked={!!screenSyncMode}
-          disabled={!$state.homekit?.enabled}
-          on:change={(e) => toggleService('screenSync', 'screenSync', e.target.checked)} />
-        {#if screenSyncMode}
-          <input class="mode-name" type="text" placeholder="Screen Sync" value={screenSyncMode.name || ''}
-            disabled={!$state.homekit?.enabled}
-            on:change={(e) => renameService('screenSync', 'screenSync', e.target.value)} />
-        {:else}
-          <span>Screen Sync</span>
-        {/if}
-      </label>
-    </div>
-    {#if !$state.screenSync?.enabled}
-      <p class="hint" style="margin-top: 8px">Screen Sync is off in the app itself — the switch will show up in
-        the Home app but won't do anything until you enable Screen Sync.</p>
-    {/if}
-    {#if !displayModes.length}
-      <p class="hint" style="margin-top: 8px">No modes selected — only the Lightbulb (color/brightness/on-off) is exposed.</p>
-    {/if}
   </div>
 {/if}
 
@@ -161,18 +95,5 @@
   .pincode {
     color: var(--green); background: rgba(48, 209, 88, 0.12);
     padding: 2px 8px; border-radius: 6px; letter-spacing: 0.04em;
-  }
-  .mode-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 6px 12px;
-  }
-  .mode-item {
-    display: flex; align-items: center; gap: 7px;
-    font-size: 13px; color: var(--text);
-  }
-  .mode-name {
-    flex: 1; min-width: 0;
-    background: var(--panel); border: 1px solid var(--stroke-soft); border-radius: 6px;
-    padding: 3px 6px; font-size: 13px; color: var(--text);
   }
 </style>
