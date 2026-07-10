@@ -56,6 +56,8 @@ class Device extends EventEmitter {
     this._frameBusy = false;
     /** rolling count of frames actually written in the last second — the real throughput, vs. whatever rate the effect engine is requesting */
     this._frameTimestamps = [];
+    /** serializes ALL packet writes — the command queue (_drain) and the frame loop (queueFrame) each await _writeRaw independently, and without a shared chain a multi-chunk frame's writes interleave with (or land after) a turnOff/setColor written by the other loop */
+    this._writeChain = Promise.resolve();
   }
 
   /** Frames actually written to the wire in the last ~1s — compare against the requested fps to see when coalescing starts dropping frames (that's the real hardware ceiling). */
@@ -197,7 +199,13 @@ class Device extends EventEmitter {
   _defer(ev, ...a) { setImmediate(() => this.emit(ev, ...a)); }
 
   /** Write one packet, paced across its 64-byte chunks. Throws on failure. */
-  async _writeRaw(buf) {
+  _writeRaw(buf) {
+    const write = this._writeChain.then(() => this._writeChunks(buf));
+    this._writeChain = write.catch(() => {});
+    return write;
+  }
+
+  async _writeChunks(buf) {
     if (buf.length > 64) {
       const chunks = chunk64(buf);
       for (let i = 0; i < chunks.length; i++) {
@@ -283,11 +291,15 @@ class Device extends EventEmitter {
   }
 
   // ── High-level helpers ──────────────────────────────────────────────────
-  async setColor(r, g, b)        { return this.enqueue(proto.staticColor(r, g, b, this.ledCount)); }
+  // setColor/turnOff drop any parked animation frame first: an effect/sync
+  // loop stopped a moment ago can still have a frame waiting in the
+  // latest-frame-wins slot, and writing it afterwards repaints the strip —
+  // the exact "switched Rainbow off in Home but the strip stayed lit" bug.
+  async setColor(r, g, b)        { this._pendingFrame = null; return this.enqueue(proto.staticColor(r, g, b, this.ledCount)); }
   async setBrightness(v)         { return this.enqueue(proto.setBrightness(Math.max(1, Math.min(255, v)))); }
   async setEffect(type, index)   { return this.enqueue(proto.setLedEffect(type, index)); }
   async setSpeed(v)              { return this.enqueue(proto.setDynamicSpeed(Math.max(5, Math.min(100, v)))); }
-  async turnOff()                { return this.enqueue(proto.turnOffLight()); }
+  async turnOff()                { this._pendingFrame = null; return this.enqueue(proto.turnOffLight()); }
 
   /**
    * Stream a full per-LED frame. leds: Array<{r,g,b}>, logical order (index 0

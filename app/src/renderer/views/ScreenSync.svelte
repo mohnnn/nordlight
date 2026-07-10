@@ -10,6 +10,7 @@
   // re-deriving them on every 1s state push clobbered the sliders mid-drag
   // and made the debounced update send the snapped-back stale value.
   let smoothing = 50, saturation = 115, syncFps = 30;
+  let fadeOnSleep = true, fadeOnWake = true;
   let tuneHydrated = false;
   let segs = null; // local editable copy; loaded once so typing isn't clobbered
 
@@ -19,6 +20,8 @@
     smoothing = Math.round((sync.smoothing ?? 0.5) * 100);
     saturation = Math.round((sync.saturationBoost ?? 1.15) * 100);
     syncFps = sync.fps ?? 30;
+    fadeOnSleep = sync.fadeOnSleep ?? true;
+    fadeOnWake = sync.fadeOnWake ?? true;
     segs = JSON.parse(JSON.stringify(sync.segments));
   }
 
@@ -29,6 +32,8 @@
       fps: syncFps,
       smoothing: smoothing / 100,
       saturationBoost: saturation / 100,
+      fadeOnSleep,
+      fadeOnWake,
     };
   }
 
@@ -114,6 +119,20 @@
   </div>
   <div class="row">
     <Slider label="Saturation" min={50} max={250} bind:value={saturation} on:input={liveUpdate} />
+  </div>
+  <div class="row spread" style="margin-top: 12px">
+    <Toggle
+      label="Fade out on display sleep"
+      checked={fadeOnSleep}
+      on:change={(e) => { fadeOnSleep = e.detail; liveUpdate(); }}
+    />
+  </div>
+  <div class="row spread">
+    <Toggle
+      label="Fade in on display wake"
+      checked={fadeOnWake}
+      on:change={(e) => { fadeOnWake = e.detail; liveUpdate(); }}
+    />
   </div>
 </div>
 

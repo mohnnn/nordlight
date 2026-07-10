@@ -84,6 +84,8 @@ class ScreenSync {
     this.saturationBoost = 1.15;
     this.brightness = 1.0;
     this.displayIndex = null;  // null/1 = main
+    this.fadeOnSleep = true;   // fade the strip out when the helper reports the display went to sleep
+    this.fadeOnWake = true;    // fade back in (from black) when it wakes, instead of snapping to full
     this.segments = {
       left: { from: 1, to: 17, reverse: false },
       top: { from: 18, to: 46, reverse: false },
@@ -94,6 +96,10 @@ class ScreenSync {
     this.lastError = null;
     this.lastCycleMs = null;
     this._lastFrameAt = 0;
+    this._fadeOutTimer = null;
+    this._fadingIn = false;
+    this._wakeFadeStart = 0;
+    this._displayAsleep = false;
   }
 
   isRunning() { return !!this.helper; }
@@ -131,16 +137,29 @@ class ScreenSync {
         : err.message;
       this.helper = null;
     });
-    this.helper.stdout.on('data', (chunk) => this._onData(chunk));
+    // Guard against the killed helper's already-buffered stdout: 'data' can
+    // still fire after stop() nulled this.helper, and an un-guarded straggler
+    // frame would repaint the strip right after stop()'s caller turned it off.
+    const helper = this.helper;
+    helper.stdout.on('data', (chunk) => { if (this.helper === helper) this._onData(chunk); });
     this.helper.stderr.on('data', (d) => {
-      const line = d.toString().trim();
-      if (!line) return;
-      if (line.startsWith('ERROR:')) {
-        this._consecutiveErrors++;
-        this.lastError = line.slice(6).trim() ||
-          'Capture failing — check System Settings → Privacy & Security → Screen Recording.';
-      } else {
-        console.log('[screensync]', line);
+      // A chunk can carry more than one line (or, rarely, a partial one) —
+      // this is now a control channel (STATE:*) as well as free-text log
+      // lines, so split rather than assume one line per 'data' event.
+      for (const raw of d.toString().split('\n')) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (line.startsWith('ERROR:')) {
+          this._consecutiveErrors++;
+          this.lastError = line.slice(6).trim() ||
+            'Capture failing — check System Settings → Privacy & Security → Screen Recording.';
+        } else if (line === 'STATE:asleep') {
+          this._onDisplayAsleep();
+        } else if (line === 'STATE:awake') {
+          this._onDisplayAwake();
+        } else {
+          console.log('[screensync]', line);
+        }
       }
     });
     this.helper.on('close', (code, signal) => {
@@ -169,6 +188,9 @@ class ScreenSync {
     this._respawns = 0;
     this._watchdog = setInterval(() => {
       if (this._stopping) return;
+      // No frames while the display is asleep is expected (the helper pauses
+      // capture on purpose) — not a stuck helper. Don't respawn into a loop.
+      if (this._displayAsleep) return;
       const lastSign = Math.max(this._lastFrameAt || 0, this._spawnedAt);
       if (Date.now() - lastSign < 6000) return;
       if (this._respawns >= 3) { clearInterval(this._watchdog); this._watchdog = null; return; }
@@ -183,6 +205,10 @@ class ScreenSync {
   stop() {
     clearInterval(this._watchdog);
     this._watchdog = null;
+    clearInterval(this._fadeOutTimer);
+    this._fadeOutTimer = null;
+    this._fadingIn = false;
+    this._displayAsleep = false;
     if (this.helper) {
       this._stopping = true; // deliberate kill — not an "unexpected exit"
       try { this.helper.kill(); } catch (_) {}
@@ -191,6 +217,43 @@ class ScreenSync {
     }
     this._buf = Buffer.alloc(0);
     this._prev = null;
+  }
+
+  /** Helper reported the target display went to sleep — fade the strip to black and go quiet (no frames will arrive until it wakes). */
+  _onDisplayAsleep() {
+    this._displayAsleep = true;
+    this._fadingIn = false;
+    if (this.fadeOnSleep) this._fadeOut();
+  }
+
+  /** Helper reported the target display woke up and is about to resume sending frames. */
+  _onDisplayAwake() {
+    this._displayAsleep = false;
+    clearInterval(this._fadeOutTimer);
+    this._fadeOutTimer = null;
+    if (this.fadeOnWake) {
+      this._fadingIn = true;
+      this._wakeFadeStart = Date.now();
+    }
+  }
+
+  /** Ramp the last-shown frame down to black over ~600ms. Runs on its own timer since no new frames arrive while asleep. */
+  _fadeOut(durationMs = 600) {
+    clearInterval(this._fadeOutTimer);
+    const start = this._prev;
+    if (!start || !start.length) return;
+    const stepMs = 30;
+    const totalSteps = Math.max(1, Math.round(durationMs / stepMs));
+    let step = 0;
+    this._fadeOutTimer = setInterval(() => {
+      step++;
+      const mul = Math.max(0, 1 - step / totalSteps);
+      const frame = start.map((c) => ({
+        r: Math.round(c.r * mul), g: Math.round(c.g * mul), b: Math.round(c.b * mul),
+      }));
+      this.device.setFrame(frame); // synchronous, latest-frame-wins queue — no promise to catch
+      if (step >= totalSteps) { clearInterval(this._fadeOutTimer); this._fadeOutTimer = null; }
+    }, stepMs);
   }
 
   _sendConfig() {
@@ -234,7 +297,16 @@ class ScreenSync {
     for (let i = 0; i < n; i++) {
       leds[i] = this._enhance({ r: body[i * 3], g: body[i * 3 + 1], b: body[i * 3 + 2] });
     }
-    this.device.setFrame(this._smooth(leds));
+    this.device.setFrame(this._applyWakeFade(this._smooth(leds)));
+  }
+
+  /** Scale a frame up from black over ~600ms right after wake, instead of snapping to full. */
+  _applyWakeFade(leds, durationMs = 600) {
+    if (!this._fadingIn) return leds;
+    const elapsed = Date.now() - this._wakeFadeStart;
+    if (elapsed >= durationMs) { this._fadingIn = false; return leds; }
+    const mul = Math.max(0, elapsed / durationMs);
+    return leds.map((c) => ({ r: Math.round(c.r * mul), g: Math.round(c.g * mul), b: Math.round(c.b * mul) }));
   }
 
   _enhance({ r, g, b }) {
@@ -276,6 +348,8 @@ class ScreenSync {
       brightness: this.brightness,
       segments: this.segments,
       displayIndex: this.displayIndex,
+      fadeOnSleep: this.fadeOnSleep,
+      fadeOnWake: this.fadeOnWake,
       lastError: this.lastError,
       lastCycleMs: this.lastCycleMs,
     };

@@ -11,7 +11,9 @@
 //            {"displayIndex":1,"ledCount":60,"segments":{"left":{"from":1,"to":17,"reverse":false},
 //             "top":{...},"right":{...}},"edge":0.06,"fps":30}
 //   stdout : binary frames  [0xA5,0x5A, nLo,nHi, r,g,b × n]  (n = LED count, uint16 LE)
-//   stderr : log lines; lines beginning "ERROR:" are surfaced to the user
+//   stderr : log lines; lines beginning "ERROR:" are surfaced to the user;
+//            "STATE:asleep" / "STATE:awake" report the selected display's power
+//            state so the caller can fade the strip out/in around it
 //   argv   : "--list" prints a JSON array of displays to stdout and exits
 //
 // Requires macOS 12.3+ (ScreenCaptureKit) and Screen Recording permission.
@@ -176,6 +178,22 @@ final class Capture: NSObject, SCStreamOutput, SCStreamDelegate {
     var restartAttempts = 0
     var usePolling = false
     var pollTimer: DispatchSourceTimer?
+    // SCScreenshotManager.captureImage allocates a fresh WindowServer IOSurface
+    // per call (unlike the pushed stream, which reuses a small pool) — firing
+    // it faster than each call actually completes piles up outstanding
+    // surfaces and can trip WindowServer's own internal abort guard. Never let
+    // two calls be in flight, and never poll faster than this regardless of
+    // the user's configured fps (that's meant for the cheap pushed-stream path).
+    var pollInFlight = false
+    let pollFpsCap = 10.0
+
+    // Pause capture entirely while the target display is asleep — captures
+    // taken right around sleep/wake are exactly the ones prone to stacking up
+    // (GPU/compositor busy, display reconfiguring), and there's nothing useful
+    // to sample from a blanked screen anyway. Also the fade-out/fade-in signal
+    // for the caller (see stderr protocol note above).
+    var displayAsleep = false
+    var sleepWatchTimer: DispatchSourceTimer?
 
     func orderedDisplays(_ all: [SCDisplay]) -> [SCDisplay] {
         let mainID = CGMainDisplayID()
@@ -217,7 +235,34 @@ final class Capture: NSObject, SCStreamOutput, SCStreamDelegate {
             _ = CGRequestScreenCaptureAccess()
             errLine("Screen Recording permission not granted — enable it for this app in System Settings → Privacy & Security → Screen Recording, then restart the app.")
         }
+        startSleepWatch()
         refetchAndRebuild()
+    }
+
+    // ── Display sleep/wake watch ────────────────────────────────────────────
+    func startSleepWatch() {
+        sleepWatchTimer?.cancel()
+        let t = DispatchSource.makeTimerSource(queue: DispatchQueue.main)
+        t.schedule(deadline: .now() + 0.5, repeating: 0.5)
+        t.setEventHandler { [weak self] in self?.checkSleepState() }
+        t.resume()
+        sleepWatchTimer = t
+    }
+
+    func checkSleepState() {
+        guard let display = currentDisplay() else { return }
+        let asleep = CGDisplayIsAsleep(display.displayID) != 0
+        if asleep == displayAsleep { return }
+        displayAsleep = asleep
+        if asleep {
+            logLine("STATE:asleep")
+            if let s = stream { s.stopCapture { _ in }; stream = nil }
+            pollTimer?.cancel(); pollTimer = nil
+        } else {
+            logLine("STATE:awake")
+            restartAttempts = 0
+            refetchAndRebuild()
+        }
     }
 
     func refetchAndRebuild() {
@@ -261,6 +306,9 @@ final class Capture: NSObject, SCStreamOutput, SCStreamDelegate {
         // list exists — never index into an empty array; the content callback
         // rebuilds once displays are known.
         guard let display = currentDisplay() else { return }
+        // The sleep watch owns start/stop while asleep — a stray restart
+        // (e.g. a backoff timer that was already in flight) must not race it.
+        guard !displayAsleep else { return }
         if usePolling {
             if #available(macOS 14.0, *) { startPolling() }
             return
@@ -327,20 +375,30 @@ final class Capture: NSObject, SCStreamOutput, SCStreamDelegate {
     func startPolling() {
         if let old = stream { old.stopCapture { _ in }; stream = nil }
         pollTimer?.cancel()
+        pollInFlight = false
+        let effectiveFps = min(Double(max(1, params.fps)), pollFpsCap)
         let t = DispatchSource.makeTimerSource(queue: queue)
-        t.schedule(deadline: .now(), repeating: 1.0 / Double(max(1, params.fps)))
+        t.schedule(deadline: .now(), repeating: 1.0 / effectiveFps)
         t.setEventHandler { [weak self] in self?.pollOnce() }
         t.resume()
         pollTimer = t
-        logLine("screenshot polling active @ \(params.fps)fps")
+        logLine("screenshot polling active @ \(effectiveFps)fps (capped from \(params.fps)fps)")
     }
 
     @available(macOS 14.0, *)
     func pollOnce() {
-        guard let display = currentDisplay() else { return }
+        // Never let calls stack: each is a fresh IOSurface allocation, and a
+        // slow/backed-up completion (busy GPU, display reconfiguring) must
+        // skip ticks rather than pile more requests on top.
+        guard !pollInFlight, !displayAsleep, let display = currentDisplay() else { return }
+        pollInFlight = true
         let filter = SCContentFilter(display: display, excludingWindows: [])
         let config = smallConfig(for: display)
-        SCScreenshotManager.captureImage(contentFilter: filter, configuration: config) { image, err in
+        SCScreenshotManager.captureImage(contentFilter: filter, configuration: config) { [weak self] image, err in
+            // Completion runs on an unspecified queue — hop back onto `queue`
+            // (where pollInFlight is otherwise only ever touched) rather than
+            // mutate it from whatever thread SCK calls back on.
+            self?.queue.async { self?.pollInFlight = false }
             if let err = err { errLine("screenshot: \(err.localizedDescription)"); return }
             guard let image = image else { return }
             let w = image.width, h = image.height

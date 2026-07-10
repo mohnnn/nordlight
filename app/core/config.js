@@ -30,6 +30,8 @@ const DEFAULTS = {
     saturationBoost: 1.15,
     brightness: 1.0,
     displayIndex: null,
+    fadeOnSleep: true,
+    fadeOnWake: true,
     segments: {
       left: { from: 1, to: 17, reverse: false },
       top: { from: 18, to: 46, reverse: false },

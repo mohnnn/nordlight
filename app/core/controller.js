@@ -41,6 +41,8 @@ class Controller extends EventEmitter {
       saturationBoost: cfg.screenSync.saturationBoost,
       brightness: cfg.screenSync.brightness,
       displayIndex: cfg.screenSync.displayIndex,
+      fadeOnSleep: cfg.screenSync.fadeOnSleep,
+      fadeOnWake: cfg.screenSync.fadeOnWake,
     });
     this.screenSync.setSegments(cfg.screenSync.segments);
 
@@ -212,9 +214,12 @@ class Controller extends EventEmitter {
   async off() {
     this.effects.stop();
     this.screenSync.stop();
-    await this.device.turnOff();
+    // Leave audio mode BEFORE the await — pushAudioFrame() gates on
+    // mode === 'audio', and a frame slipping through during the turnOff
+    // write would repaint the strip right after it went dark.
     this.state.mode = 'off';
     this.state.effect = null;
+    await this.device.turnOff();
     this.homekit.update({ on: false, effect: null });
     this._emit();
     return this.getState();
@@ -336,6 +341,8 @@ class Controller extends EventEmitter {
       saturationBoost: this.screenSync.saturationBoost,
       brightness: this.screenSync.brightness,
       displayIndex: this.screenSync.displayIndex,
+      fadeOnSleep: this.screenSync.fadeOnSleep,
+      fadeOnWake: this.screenSync.fadeOnWake,
       segments: this.screenSync.segments,
     };
     this.save();

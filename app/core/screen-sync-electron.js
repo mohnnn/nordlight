@@ -19,7 +19,7 @@
  * sampler, same segment/calibration format, same config).
  */
 
-const { BrowserWindow, desktopCapturer, ipcMain, screen: electronScreen } = require('electron');
+const { BrowserWindow, desktopCapturer, ipcMain, screen: electronScreen, powerMonitor } = require('electron');
 const path = require('path');
 
 const CAPTURE_HTML = path.join(__dirname, '..', 'native', 'screensync-electron', 'capture.html');
@@ -54,6 +54,13 @@ class ScreenSync {
     this.saturationBoost = 1.15;
     this.brightness = 1.0;
     this.displayIndex = null;
+    // No per-display power state is available cross-platform through Electron —
+    // powerMonitor's suspend/resume is system-level (not "this monitor turned
+    // off"), but it's the best signal we have on Windows/Linux and still gives
+    // a nicer transition than snapping to black/full on the common case (lid
+    // close, sleep/wake).
+    this.fadeOnSleep = true;
+    this.fadeOnWake = true;
     this.segments = {
       left: { from: 1, to: 17, reverse: false },
       top: { from: 18, to: 46, reverse: false },
@@ -64,6 +71,10 @@ class ScreenSync {
     this.lastCycleMs = null;
     this._lastFrameAt = 0;
     this._sources = null;
+    this._fadeOutTimer = null;
+    this._fadingIn = false;
+    this._wakeFadeStart = 0;
+    this._suspended = false;
     this._onFrame = (event, leds) => {
       if (!this.win || event.sender !== this.win.webContents) return;
       this._ingestLeds(leds);
@@ -71,6 +82,17 @@ class ScreenSync {
     this._onError = (event, msg) => {
       if (!this.win || event.sender !== this.win.webContents) return;
       this.lastError = msg;
+    };
+    this._onSuspend = () => {
+      this._suspended = true;
+      this._fadingIn = false;
+      if (this.fadeOnSleep) this._fadeOut();
+    };
+    this._onResume = () => {
+      this._suspended = false;
+      clearInterval(this._fadeOutTimer);
+      this._fadeOutTimer = null;
+      if (this.fadeOnWake) { this._fadingIn = true; this._wakeFadeStart = Date.now(); }
     };
   }
 
@@ -102,6 +124,8 @@ class ScreenSync {
     this.win.on('closed', () => { this.win = null; });
     ipcMain.on('screensync:frame', this._onFrame);
     ipcMain.on('screensync:error', this._onError);
+    powerMonitor.on('suspend', this._onSuspend);
+    powerMonitor.on('resume', this._onResume);
     this.win.webContents.once('did-finish-load', () => this._sendConfig());
     return true;
   }
@@ -114,6 +138,12 @@ class ScreenSync {
     }
     ipcMain.removeListener('screensync:frame', this._onFrame);
     ipcMain.removeListener('screensync:error', this._onError);
+    powerMonitor.removeListener('suspend', this._onSuspend);
+    powerMonitor.removeListener('resume', this._onResume);
+    clearInterval(this._fadeOutTimer);
+    this._fadeOutTimer = null;
+    this._fadingIn = false;
+    this._suspended = false;
     this._prev = null;
   }
 
@@ -143,7 +173,35 @@ class ScreenSync {
     this._lastFrameAt = now;
     this.lastError = null;
     const rgb = leds.map(([r, g, b]) => this._enhance({ r, g, b }));
-    this.device.setFrame(this._smooth(rgb));
+    this.device.setFrame(this._applyWakeFade(this._smooth(rgb)));
+  }
+
+  /** Ramp the last-shown frame down to black over ~600ms on suspend. */
+  _fadeOut(durationMs = 600) {
+    clearInterval(this._fadeOutTimer);
+    const start = this._prev;
+    if (!start || !start.length) return;
+    const stepMs = 30;
+    const totalSteps = Math.max(1, Math.round(durationMs / stepMs));
+    let step = 0;
+    this._fadeOutTimer = setInterval(() => {
+      step++;
+      const mul = Math.max(0, 1 - step / totalSteps);
+      const frame = start.map((c) => ({
+        r: Math.round(c.r * mul), g: Math.round(c.g * mul), b: Math.round(c.b * mul),
+      }));
+      this.device.setFrame(frame); // synchronous, latest-frame-wins queue — no promise to catch
+      if (step >= totalSteps) { clearInterval(this._fadeOutTimer); this._fadeOutTimer = null; }
+    }, stepMs);
+  }
+
+  /** Scale a frame up from black over ~600ms right after resume, instead of snapping to full. */
+  _applyWakeFade(leds, durationMs = 600) {
+    if (!this._fadingIn) return leds;
+    const elapsed = Date.now() - this._wakeFadeStart;
+    if (elapsed >= durationMs) { this._fadingIn = false; return leds; }
+    const mul = Math.max(0, elapsed / durationMs);
+    return leds.map((c) => ({ r: Math.round(c.r * mul), g: Math.round(c.g * mul), b: Math.round(c.b * mul) }));
   }
 
   _enhance({ r, g, b }) {
@@ -185,6 +243,8 @@ class ScreenSync {
       brightness: this.brightness,
       segments: this.segments,
       displayIndex: this.displayIndex,
+      fadeOnSleep: this.fadeOnSleep,
+      fadeOnWake: this.fadeOnWake,
       lastError: this.lastError,
       lastCycleMs: this.lastCycleMs,
     };
