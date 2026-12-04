@@ -5,8 +5,8 @@ focused and reasonably scoped.
 
 ## Where things live
 
-- [`app/`](app/) — the Nor Light desktop app (Electron/Svelte). Most feature
-  work happens here. See [app/README.md](app/README.md) for the architecture.
+- [`app/`](app/) — the Nordlight desktop app (Electron/Svelte). Most feature
+  work happens here. See the [architecture guide](docs/architecture.md) for the data flow.
 - [`daemon/`](daemon/) — the headless controller. Shares the USB HID protocol
   and config format with the app but is otherwise independent.
 

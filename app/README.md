@@ -1,4 +1,4 @@
-# Nor Light — native desktop app
+# Nordlight — native desktop app
 
 Menu-bar + window Electron app for **Robobloq SyncLight RGBI** USB LED strips.
 Runs on **macOS, Windows, and Linux**. Self-contained in this folder; the
@@ -30,11 +30,13 @@ config file (`~/.rgb-led-daemon/config.json`), so calibration carries over.
   idle-off with auto-restore.
 - **Global hotkeys** — toggle on/off, next/prev scene, screen sync, audio.
 - **Launch at login** — optionally hidden (tray only).
-- **HomeKit** — the strip as a Siri/Home lightbulb + Rainbow switch. The app's
-  bridge uses its own identity/port (47129) so it never collides with the
-  daemon's (47128).
+- **HomeKit** — the strip as a lightbulb in the Home app and Siri, with
+  switches for Rainbow, Breathing, and Screen Sync. The desktop and daemon
+  bridges have separate pairing identities and ports (47129 and 47128).
 - **Local REST API** (optional, off by default) — same JSON contract as the
   daemon, on port 8766, for phone shortcuts/Tailscale/scripts.
+
+For the data flow and implementation details, see the [architecture guide](../docs/architecture.md).
 
 ## Layout
 

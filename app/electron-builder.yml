@@ -1,5 +1,5 @@
 appId: com.norlight.app
-productName: Nor Light
+productName: Nordlight
 directories:
   output: release
   buildResources: build
@@ -46,7 +46,7 @@ mac:
     # to be prompted/granted at all — the shared dev Electron binary used by
     # `npm start` may already carry a blanket grant from other Electron apps,
     # which is why this only breaks in the built app.
-    NSLocalNetworkUsageDescription: "Nor Light advertises the LED strip as a HomeKit accessory on your local network so the Home app and Siri can control it."
+    NSLocalNetworkUsageDescription: "Nordlight advertises the LED strip as a HomeKit accessory on your local network so the Home app and Siri can control it."
     NSBonjourServices:
       - "_hap._tcp"
 
@@ -74,6 +74,6 @@ linux:
     - AppImage
   desktop:
     entry:
-      Name: Nor Light
+      Name: Nordlight
       Comment: Ambient LED strip control with screen sync and HomeKit
       Categories: Utility;

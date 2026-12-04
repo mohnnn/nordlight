@@ -2,10 +2,13 @@
 
 ## Prebuilt
 
-1. Download the latest release from [Releases](../../../releases):
-   - `Nor Light Setup *.exe` — standard installer (Start Menu shortcut,
-     uninstaller registered in Windows).
-   - `Nor Light *.exe` (portable) — no installation, run directly.
+The v1.0.0 downloads use the original **Nor Light** name and filenames
+beginning with `Nor.Light`.
+
+1. Download the latest release from [Releases](https://github.com/mohnnn/nordlight/releases):
+   - The x64 EXE with `Setup` in its filename installs a Start Menu shortcut
+     and registers the uninstaller.
+   - The other x64 EXE runs as a portable app.
 2. **SmartScreen warning**: these builds are currently unsigned (no
    code-signing certificate yet), so Windows will show "Windows protected
    your PC". Click **More info → Run anyway**. This is expected for an
@@ -20,7 +23,7 @@
 - **HomeKit bridge / Local Network**: set your network profile to **Private**
   (Settings → Network & Internet → your network → Network profile type).
   Public profiles block the mDNS/Bonjour traffic HomeKit pairing depends on.
-  Windows Defender Firewall will prompt to allow Nor Light through on first
+  Windows Defender Firewall will prompt to allow Nordlight through on first
   bridge start — allow it for private networks.
 - **Microphone**: Settings → Privacy & Security → Microphone → allow desktop
   apps, if you use mic-based audio reactivity.

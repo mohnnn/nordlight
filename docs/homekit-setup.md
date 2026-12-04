@@ -1,6 +1,6 @@
 # HomeKit setup
 
-Nor Light bridges the LED strip into Apple HomeKit as its own accessory — no
+Nordlight bridges the LED strip into Apple HomeKit as its own accessory — no
 Homebridge, no third-party hub, no cloud account. It's a self-contained
 [HAP](https://developer.apple.com/homekit/) bridge (`hap-nodejs`) running
 inside the app.
@@ -38,12 +38,12 @@ computer and your Apple devices need to be on the same local network/subnet
 accessory never appears in "Add Accessory":
 
 - **macOS**: the packaged app needs the **Local Network** permission
-  (System Settings → Privacy & Security → Local Network → Nor Light). It's
+  (System Settings → Privacy & Security → Local Network → Nordlight). It's
   requested automatically on first bridge start; if you dismissed it, re-enable
   it there.
 - **Windows**: check that your network profile is set to **Private**, not
   Public (Public profiles block mDNS discovery in Windows Firewall). Windows
-  Defender Firewall may prompt to allow Nor Light on first bridge start —
+  Defender Firewall may prompt to allow Nordlight on first bridge start —
   allow it for private networks.
 - **Linux**: needs an mDNS responder reachable on the network — most desktop
   distros ship `avahi-daemon` already running; if not,

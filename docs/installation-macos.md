@@ -2,9 +2,12 @@
 
 ## Prebuilt
 
-1. Download the latest `Nor Light-*.dmg` (or `-mac.zip`) from
-   [Releases](../../../releases).
-2. Open the `.dmg`, drag **Nor Light** to Applications.
+The v1.0.0 downloads use the original **Nor Light** name and filenames
+beginning with `Nor.Light`.
+
+1. Download the macOS DMG or ZIP from
+   [Releases](https://github.com/mohnnn/nordlight/releases).
+2. Open the DMG or extract the ZIP, then move the app to Applications.
 3. First launch: right-click → Open the first time if Gatekeeper flags it as
    from an unidentified developer (only applies to unsigned/unnotarized
    builds).

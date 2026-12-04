@@ -69,7 +69,7 @@ Implementation (`app/core/screen-sync-electron.js`,
   dialog the way macOS's TCC does — it works out of the box. Linux under a
   Wayland compositor may show the desktop's own portal picker the first time
   a source is requested; that dialog belongs to the compositor, not the app,
-  and Nor Light can't skip or pre-answer it.
+  and Nordlight can't skip or pre-answer it.
 - **CPU floor**: slightly higher than the native path, since Chromium's own
   encode/decode pipeline is involved even though nothing is actually encoded
   to video — it's just how `desktopCapturer` sources work.

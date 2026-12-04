@@ -1,84 +1,44 @@
-<p align="center">
-  <img src="assets/hero.svg" alt="Nor Light — desktop monitor background LED strip control, screen sync, Apple HomeKit, macOS/Windows/Linux" width="100%">
-</p>
+# Nordlight
 
-# Nor Light
+![Green aurora curtains with red and violet edges over a dark Norwegian fjord](docs/media/aurora.webp)
 
-**Desktop monitor background LED light strip control — with real screen sync,
-Apple HomeKit, and no cloud account required.**
+**Local desktop control for the Robobloq SyncLight RGBI USB LED strip.** Match the colors at the edges of your monitor, react to audio, or set a steady backlight. Nordlight runs on macOS, Windows, and Linux and requires no cloud account.
 
-Nor Light drives a **Robobloq SyncLight RGBI** USB LED strip (the kind mounted
-behind a monitor for bias/ambient lighting) with a native desktop app: live
-screen-sync ambient lighting, color effects, audio reactivity, schedules, and
-a real Siri/Home app integration — the things the stock **Sync Lights** app and
-**Robobloq**'s own app don't do well (or at all). See
-[docs/comparison.md](docs/comparison.md) for the point-by-point breakdown.
+[Project website](https://mohnnn.github.io/nordlight/) · [Downloads](https://github.com/mohnnn/nordlight/releases) · [Architecture](docs/architecture.md)
 
-| | |
-|---|---|
-| **Platforms** | macOS (full native screen sync), Windows, Linux — see [OS support](#os-support) |
-| **Smart home** | Apple HomeKit (Siri, Home app, automations) — no separate hub |
-| **Screen sync** | Mirrors your monitor's edges onto the strip in real time |
-| **License** | MIT — see [LICENSE](LICENSE) |
+## Get started
 
-## Two ways to run it
+1. Plug the strip into the computer running Nordlight. Close any other app or daemon using the strip so Nordlight can open the USB connection.
+2. Follow the [macOS](docs/installation-macos.md), [Windows](docs/installation-windows.md), or [Linux](docs/installation-linux.md) installation guide. The published v1.0.0 installers use the original **Nor Light** name. Build from the current source for the Nordlight-branded app. [Build instructions](app/README.md#run)
+3. Open **Setup** and use the LED walk test to confirm the strip length and direction. For screen sync, map the left, top, and right edges to the corresponding LED ranges. [Calibration guide](docs/screen-sync.md)
 
-| Folder | What it is | When to use |
-|---|---|---|
-| [`app/`](app/) | **Nor Light** — native menu-bar/tray + window app. Screen sync, scenes, audio reactivity, schedules, hotkeys, HomeKit. | Interactive use, native integrations. This is the one described below. |
-| [`daemon/`](daemon/) | Headless pure-Node daemon + web UI on `:8765` (~60 MB RSS, pm2-friendly) | Always-on background control, remote/Tailscale, lowest footprint, no desktop UI |
+## What it does
 
-Both share one verified USB HID protocol and one config file
-(`~/.rgb-led-daemon/config.json`) — calibration carries over between them.
-**Run one controller at a time** — the strip accepts a single exclusive HID
-connection.
+| Feature | How to use it |
+| --- | --- |
+| Color, brightness, and effects | Set a solid color in **Home** or tune animated presets in **Effects**. The app shows a live strip preview. |
+| Screen sync | In **Screen Sync**, pick a display, map the LED ranges, and adjust capture rate, smoothing and saturation. macOS uses ScreenCaptureKit. Windows and Linux use Chromium capture, with a portal picker on Wayland. |
+| Audio reactivity | Turn an audio input into a spectrum, VU meter, or beat pulse. Windows also supports system audio. |
+| Scenes and schedules | Save a light setting as a scene and recall it from the tray, with a shortcut, or on a clock or sunrise/sunset schedule. |
+| Apple Home | Pair the strip as a lightbulb for the Home app and Siri, with separate switches for Rainbow, Breathing, and Screen Sync. The desktop bridge requires system Node.js. [HomeKit setup](docs/homekit-setup.md) |
+| Local automation | Enable the optional JSON API in **Setup** for scripts and shortcuts. It binds to localhost by default. [API and headless daemon](daemon/README.md) |
 
-## OS support
+Global shortcuts are available on macOS, Windows, and Linux/X11. Launch at login is built into the macOS and Windows apps. On Linux, configure it through your desktop environment.
 
-| Feature | macOS | Windows | Linux |
-|---|---|---|---|
-| Color / effects / scenes / schedules | ✅ | ✅ | ✅ |
-| Audio reactivity | ✅ | ✅ | ✅ |
-| HomeKit bridge | ✅ | ✅ | ✅ |
-| Screen sync | ✅ native (ScreenCaptureKit, ~1 vsync latency) | ✅ via Chromium screen capture | ✅ via Chromium screen capture (X11; Wayland uses the desktop portal picker) |
-| Global hotkeys, launch at login | ✅ | ✅ | ✅ |
+## Screenshots
 
-Screen sync works on every platform. macOS gets it "for free" from a
-dedicated native helper; Windows and Linux drive the same edge-sampling
-algorithm off Electron's built-in screen capture, which itself rides each
-OS's native capture path (DXGI on Windows, X11/PipeWire on Linux) — a few
-frames more latency than the mac path, same calibration format. Details in
-[docs/screen-sync.md](docs/screen-sync.md).
+Screenshots show the macOS desktop interface with sample device data.
 
-## Install
+![Nordlight Home view with an animated strip preview, brightness control, color presets, and effect shortcuts](docs/media/home.webp)
 
-Prebuilt releases: see [Releases](../../releases) — `.dmg`/`.zip` (macOS),
-`.exe` installer + portable (Windows), `.AppImage` (Linux, x64 + arm64). Per-OS
-setup notes (permissions, first-run, HID access) are in:
+| Effects | Screen Sync |
+| --- | --- |
+| ![Effects gallery with animated previews and playback controls](docs/media/effects.webp) | ![Screen Sync settings for display selection, tuning, and mapping LEDs to monitor edges](docs/media/screen-sync.webp) |
 
-- [docs/installation-macos.md](docs/installation-macos.md)
-- [docs/installation-windows.md](docs/installation-windows.md)
-- [docs/installation-linux.md](docs/installation-linux.md)
+## How it works
 
-To build from source, see [app/README.md](app/README.md).
+The desktop app combines an **Electron** shell and a **Svelte** interface built with **Vite**. In the Electron main process, a Node.js controller sends **USB HID** reports through `node-hid`. Screen capture turns monitor-edge pixels into per-LED colors. Web Audio turns frequency and level data into LED frames. **HAP-NodeJS** provides the local HomeKit bridge.
 
-## HomeKit
+The [architecture guide](docs/architecture.md) covers the capture pipelines, device protocol, and local integrations. Start with the [desktop development guide](app/README.md) to build the app, or see the [Node.js daemon](daemon/README.md) for a headless controller with a web UI. The two controllers share calibration settings. Run one controller at a time because the HID connection is exclusive.
 
-Nor Light exposes the strip as a HomeKit lightbulb (+ a "Rainbow" switch and a
-"Breathing" switch for those effects) via its own HAP bridge — no Homebridge,
-no third-party hub. Setup and pairing: [docs/homekit-setup.md](docs/homekit-setup.md).
-
-## Documentation
-
-- [docs/comparison.md](docs/comparison.md) — vs. Sync Lights and Robobloq's app
-- [docs/screen-sync.md](docs/screen-sync.md) — how ambient screen sync works per OS
-- [docs/homekit-setup.md](docs/homekit-setup.md) — pairing with Home/Siri
-- [docs/troubleshooting.md](docs/troubleshooting.md) — common issues per OS
-- [app/README.md](app/README.md) — full technical/architecture reference
-- [daemon/README.md](daemon/README.md) — headless daemon reference
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-
-## Website
-
-The project's GitHub Pages site is generated from [`docs/`](docs/) — see
-[docs/index.html](docs/index.html).
+[Troubleshooting](docs/troubleshooting.md) · [Compare with vendor apps](docs/comparison.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)

@@ -109,14 +109,14 @@ function start({ cfg, modes, initialColor }) {
   }
 
   const accUuid = uuid.generate('com.rgbstripapp.robobloq.strip');
-  const acc = new Accessory('Nor Light', accUuid);
+  const acc = new Accessory('Nordlight', accUuid);
 
   acc.getService(Service.AccessoryInformation)
-    .setCharacteristic(Characteristic.Manufacturer, 'Nor Light')
+    .setCharacteristic(Characteristic.Manufacturer, 'Nordlight')
     .setCharacteristic(Characteristic.Model, 'Robobloq SyncLight')
     .setCharacteristic(Characteristic.SerialNumber, 'RGBLD-0001');
 
-  const bulbService = acc.addService(Service.Lightbulb, 'Nor Light');
+  const bulbService = acc.addService(Service.Lightbulb, 'Nordlight');
 
   bulbService.getCharacteristic(Characteristic.On)
     .onGet(() => state.on)

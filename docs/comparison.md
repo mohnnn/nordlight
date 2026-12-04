@@ -1,11 +1,11 @@
-# Nor Light vs. Sync Lights vs. Robobloq
+# Nordlight vs. Sync Lights vs. Robobloq
 
-Nor Light targets the same hardware family (Robobloq/"Sync Lights"-style USB
+Nordlight targets the same hardware family (Robobloq/"Sync Lights"-style USB
 RGBI monitor-backlight strips) with a different premise: everything runs
 locally, the source is open, and the features the stock apps gate or omit are
 first-class.
 
-| | **Nor Light** | Sync Lights app | Robobloq app |
+| | **Nordlight** | Sync Lights app | Robobloq app |
 |---|---|---|---|
 | Screen/ambient sync | ✅ real-time, per-OS native capture | Limited/absent depending on strip model | Basic or absent |
 | Effects library | 14 software effects + firmware effects, live params | Fixed preset list | Fixed preset list |
@@ -23,7 +23,7 @@ first-class.
 
 The stock control apps for these strips are built for the retail
 "RGB gaming" crowd: color pickers and canned presets, tied to a specific
-vendor UI, with no automation story. Nor Light instead treats the strip as
+vendor UI, with no automation story. Nordlight instead treats the strip as
 what it physically is — a **bias-lighting accessory for the desk** — and adds
 what a desk setup actually wants: the light matching what's on screen, a
 schedule so it isn't blasting full brightness during a call at 2 a.m., and

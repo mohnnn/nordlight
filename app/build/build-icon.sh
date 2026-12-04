@@ -1,5 +1,5 @@
 #!/bin/bash
-# Generate the Nor Light app icon: icon.png (1024) + icon.icns for the bundle.
+# Generate the Nordlight app icon: icon.png (1024) + icon.icns for the bundle.
 set -euo pipefail
 cd "$(dirname "$0")"
 

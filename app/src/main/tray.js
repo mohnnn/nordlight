@@ -19,7 +19,7 @@ function create({ controller, scenes }) {
     tray.setTitle('RGB');
     console.log('[tray] icon fallback:', err.message);
   }
-  tray.setToolTip('Nor Light');
+  tray.setToolTip('Nordlight');
 
   tray.on('click', (e, bounds) => windows.toggleTrayWindow(bounds));
 
@@ -50,7 +50,7 @@ function create({ controller, scenes }) {
         },
       },
       { type: 'separator' },
-      { label: 'Open Nor Light…', click: () => windows.showMainWindow() },
+      { label: 'Open Nordlight…', click: () => windows.showMainWindow() },
       { label: 'Quit', click: () => app.quit() },
     ]);
     tray.popUpContextMenu(menu);

@@ -36,7 +36,7 @@
   {#if !$state.homekit?.available}
     <p class="hint">No system Node.js runtime found — the HomeKit bridge runs in a
       separate Node process (Electron's own Node can't run it). Install Node from
-      nodejs.org or "brew install node", then restart Nor Light.</p>
+      nodejs.org or "brew install node", then restart Nordlight.</p>
   {:else}
     <div class="row spread">
       <Toggle label="Enable HomeKit bridge (Siri / Home app)"
@@ -54,10 +54,10 @@
           <p class="hint">
             Scan the code with your iPhone camera or the Home app to pair —
             or add manually: Home app → + → Add Accessory → More options →
-            "Nor Light" and enter the code.
+            "Nordlight" and enter the code.
           </p>
           <p class="hint">
-            Once paired: "Hey Siri, set Nor Light to blue", brightness, on/off,
+            Once paired: "Hey Siri, set Nordlight to blue", brightness, on/off,
             plus a Rainbow and a Breathing switch.
           </p>
         </div>
@@ -70,7 +70,7 @@
   <div class="card">
     <h3>Switches</h3>
     <p class="hint">
-      Alongside the Lightbulb (color/brightness/on-off), Nor Light always exposes two
+      Alongside the Lightbulb (color/brightness/on-off), Nordlight always exposes two
       switches — <strong>Rainbow</strong> and <strong>Breathing</strong> — since the Home
       app has no way to trigger an animated effect from a Lightbulb tile itself. Only one
       can run at a time: turning one on turns the other (and the Lightbulb) off, and

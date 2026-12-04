@@ -67,7 +67,7 @@
       <aside class="sidebar">
         <div class="brand">
           <span class="brand-ring"></span>
-          Nor Light
+          Nordlight
         </div>
         <nav>
           {#each views as v}
@@ -115,7 +115,7 @@
     border: 3.5px solid transparent;
     background:
       linear-gradient(var(--panel), var(--panel)) padding-box,
-      conic-gradient(#ff453a, #ff9f0a, #30d158, #64d2ff, #bf5af2, #ff453a) border-box;
+      conic-gradient(#6eed93, #37c881, #96f275, #9f72db, #ce6377, #6eed93) border-box;
   }
   nav { display: flex; flex-direction: column; gap: 2px; }
   .nav-item {

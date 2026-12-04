@@ -1,4 +1,4 @@
-// Nor Light app icon generator — draws the brand motif (an LED bar whose
+// Nordlight app icon generator — draws the brand motif (an LED bar whose
 // light blooms upward like an aurora) into a macOS rounded-square icon.
 // Run via build-icon.sh; writes icon.png (1024×1024) next to itself.
 

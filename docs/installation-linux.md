@@ -2,16 +2,16 @@
 
 ## Prebuilt
 
-Download the **AppImage** (x64 or arm64) from [Releases](../../../releases):
+Download the **AppImage** (x64 or arm64) from [Releases](https://github.com/mohnnn/nordlight/releases).
+Use the downloaded filename in the commands below.
 
 ```bash
-chmod +x "Nor Light-"*.AppImage
-./"Nor Light-"*.AppImage
+chmod +x ./Nordlight.AppImage
+./Nordlight.AppImage
 ```
 
-No installation needed. If it needs FUSE and your distro doesn't have it,
-extract and run instead: `./"Nor Light-"*.AppImage --appimage-extract` then
-run `squashfs-root/nor-light`.
+If your distribution lacks FUSE, run `./Nordlight.AppImage --appimage-extract`
+and then `./squashfs-root/AppRun`. The v1.0.0 downloads begin with `Nor.Light`.
 
 It's currently unsigned (no repo-signing key yet), same as the Windows
 builds. A `.deb` isn't published yet — building Debian packages reliably

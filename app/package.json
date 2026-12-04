@@ -1,12 +1,13 @@
 {
-  "name": "nor-light",
+  "name": "nordlight",
+  "productName": "Nordlight",
   "version": "1.0.1",
   "private": true,
-  "description": "Nor Light — native menu-bar + window app for Robobloq SyncLight RGB strips. Electron, real-time screen sync, scenes, audio reactivity, schedules, HomeKit.",
+  "description": "Nordlight — native menu-bar + window app for Robobloq SyncLight RGB strips. Electron, real-time screen sync, scenes, audio reactivity, schedules, HomeKit.",
   "main": "src/main/index.js",
-  "homepage": "https://github.com/mohnnn/nor-light",
+  "homepage": "https://github.com/mohnnn/nordlight",
   "author": {
-    "name": "Nor Light contributors",
+    "name": "Nordlight contributors",
     "email": "m.asgari@me.com"
   },
   "license": "MIT",

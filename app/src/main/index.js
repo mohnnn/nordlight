@@ -34,7 +34,7 @@ if (!app.requestSingleInstanceLock()) {
 
     nativeTheme.themeSource = cfg.ui?.theme || 'system';
 
-    // Dev runs under the stock Electron binary — give the dock the Nor Light
+    // Dev runs under the stock Electron binary — give the dock the Nordlight
     // icon anyway (the packaged app gets it from the bundle).
     if (process.platform === 'darwin' && app.dock) {
       try { app.dock.setIcon(path.join(__dirname, '../../build/icon.png')); } catch (_) {}
